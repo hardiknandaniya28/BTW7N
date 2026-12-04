@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { BeliefSequence } from './components/BeliefSequence';
 import { JoiningSection } from './components/JoiningSection';
 import { SpatialNode } from './components/SpatialNode';
-import { INTRO_NODES, JOIN_ECHO_NODES } from './data/composition';
+import { JOIN_ECHO_NODES } from './data/composition';
 import { usePointerParallax } from './hooks/usePointerParallax';
 import { useScrollProgress } from './hooks/useScrollProgress';
 import { useThemeMode } from './hooks/useThemeMode';
@@ -97,17 +98,13 @@ export function App() {
           </div>
         </div>
 
-        {/* Part One — Introduction: What we believe */}
-        {INTRO_NODES.map((node) => (
-          <SpatialNode
-            key={node.id}
-            config={node}
-            scrollProgress={scrollProgress}
-            pointerOffset={pointerOffset}
-            isMobile={isMobile}
-            prefersReducedMotion={prefersReducedMotion}
-          />
-        ))}
+        {/* Part One — Belief: BTW7N → VISIONS AND REALITY */}
+        <BeliefSequence
+          scrollProgress={scrollProgress}
+          pointerOffset={pointerOffset}
+          isMobile={isMobile}
+          prefersReducedMotion={prefersReducedMotion}
+        />
 
         {/* Part Two — Join Us: Who can be part of it */}
         {JOIN_ECHO_NODES.map((node) => (

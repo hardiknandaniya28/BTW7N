@@ -47,63 +47,6 @@ export interface SpatialNodeConfig {
   beats: NodeBeat[];
 }
 
-export const INTRO_NODES: SpatialNodeConfig[] = [
-  {
-    id: 'intro-focal',
-    part: 'intro',
-    tone: 'primary',
-    sizeTier: 'focal',
-    centered: true,
-    desktop: {
-      left: '50%',
-      top: '50%',
-      maxWidth: 'min(82vw, 42rem)',
-    },
-    mobile: {
-      left: '50%',
-      top: '50%',
-      maxWidth: '88vw',
-    },
-    scrollRange: {
-      enterStart: 0,
-      enterEnd: 0,
-      exitStart: 0.12,
-      exitEnd: 0.48,
-      scrollDrift: { x: 0, y: -44 },
-    },
-    pointerDepth: { x: 7, y: 5 },
-    initialDelayMs: 2800,
-    intervalMs: 4900,
-    beats: [
-      {
-        lines: ['a multidisciplinary creative studio', 'and creative intelligence platform.'],
-        hoverWhisper: '[a multidisciplinary studio and creative intelligence platform.]',
-        durationMs: 4600,
-      },
-      {
-        lines: ['every discipline speaks', 'its own language.'],
-        hoverWhisper: '[we map how people think, create, and express.]',
-        durationMs: 4800,
-      },
-      {
-        lines: ['every individual has a different', 'way of seeing the world.'],
-        hoverWhisper: '[different minds. different disciplines.]',
-        durationMs: 5200,
-      },
-      {
-        lines: ['unexpected connections', 'create new possibilities.'],
-        hoverWhisper: '[perspectives that wouldn’t usually meet.]',
-        durationMs: 5300,
-      },
-      {
-        lines: ['creating what hasn’t', 'existed before.'],
-        hoverWhisper: '[original cultural projects and commercial work.]',
-        durationMs: 4900,
-      },
-    ],
-  },
-];
-
 export const JOIN_ECHO_NODES: SpatialNodeConfig[] = [
   {
     id: 'join-upper-left',

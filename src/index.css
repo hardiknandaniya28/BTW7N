@@ -170,6 +170,127 @@ html[data-theme-ready='true'] .canvas-stage {
   outline-offset: 4px;
 }
 
+/* Part One — Cinematic Belief Sequence */
+.belief-sequence {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity;
+}
+
+.belief-brand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(1.55rem, 2.75vw, 2.45rem);
+  line-height: 1;
+  letter-spacing: 0.06em;
+  font-weight: 400;
+  color: var(--ink);
+  white-space: nowrap;
+  user-select: none;
+  transition:
+    opacity 700ms var(--ease-calm),
+    transform 820ms var(--ease-calm),
+    filter 700ms var(--ease-calm);
+  will-change: opacity, transform, filter;
+}
+
+.belief-brand--visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  filter: blur(0);
+  animation: brandEnter 820ms var(--ease-calm) both;
+}
+
+.belief-brand--hidden {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.985);
+  filter: blur(2.5px);
+  pointer-events: none;
+}
+
+@keyframes brandEnter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.982);
+    filter: blur(2.5px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    filter: blur(0);
+  }
+}
+
+.belief-triptych {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(85vw, 60rem);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+.belief-word {
+  line-height: 1;
+  font-weight: 400;
+  white-space: nowrap;
+  transition:
+    opacity 780ms var(--ease-calm),
+    transform 880ms var(--ease-calm),
+    filter 780ms var(--ease-calm);
+  will-change: opacity, transform, filter;
+}
+
+.belief-word--left {
+  justify-self: start;
+  font-size: clamp(1.25rem, 2.3vw, 2.1rem);
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.belief-word--center {
+  justify-self: center;
+  font-size: clamp(0.88rem, 1.2vw, 1.1rem);
+  letter-spacing: 0.14em;
+  color: var(--ink-secondary);
+}
+
+.belief-word--right {
+  justify-self: end;
+  font-size: clamp(1.25rem, 2.3vw, 2.1rem);
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.belief-word--visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  filter: blur(0);
+}
+
+.belief-word--left.belief-word--hidden {
+  opacity: 0;
+  transform: translate3d(-14px, 0, 0);
+  filter: blur(2.5px);
+}
+
+.belief-word--center.belief-word--hidden {
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+  filter: blur(2px);
+}
+
+.belief-word--right.belief-word--hidden {
+  opacity: 0;
+  transform: translate3d(14px, 0, 0);
+  filter: blur(2.5px);
+}
+
 /* Spatial text nodes */
 .spatial-node {
   position: absolute;
@@ -657,6 +778,26 @@ html[data-theme-ready='true'] .canvas-stage {
     right: 7%;
   }
 
+  .belief-brand {
+    font-size: clamp(1.38rem, 6.2vw, 1.85rem);
+  }
+
+  .belief-triptych {
+    width: 88vw;
+    column-gap: 0.75rem;
+  }
+
+  .belief-word--left,
+  .belief-word--right {
+    font-size: clamp(1.04rem, 4.3vw, 1.32rem);
+    letter-spacing: 0.03em;
+  }
+
+  .belief-word--center {
+    font-size: clamp(0.76rem, 3vw, 0.9rem);
+    letter-spacing: 0.1em;
+  }
+
   .node-size--focal {
     font-size: clamp(1.3rem, 5.6vw, 1.58rem);
     line-height: 1.14;
@@ -719,6 +860,9 @@ html[data-theme-ready='true'] .canvas-stage {
   html[data-theme-ready='true'],
   html[data-theme-ready='true'] body,
   html[data-theme-ready='true'] .canvas-stage,
+  .belief-sequence,
+  .belief-brand,
+  .belief-word,
   .spatial-node,
   .spatial-node__layer,
   .spatial-node__whisper,
@@ -731,7 +875,8 @@ html[data-theme-ready='true'] .canvas-stage {
   }
 
   .spatial-node__anim-out,
-  .spatial-node__anim-in {
+  .spatial-node__anim-in,
+  .belief-brand--visible {
     animation-duration: 180ms !important;
     animation-delay: 0ms !important;
     filter: none !important;
