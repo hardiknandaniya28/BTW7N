@@ -25,6 +25,8 @@ export interface SpatialNodeConfig {
   part: 'intro' | 'join';
   tone: TextTone;
   sizeTier: 'focal' | 'anchor' | 'whisper';
+  /** Centers the node horizontally and vertically at its anchor coordinates. */
+  centered?: boolean;
   desktop: Coordinates;
   mobile: Coordinates;
   /** Scroll progress window [start, end] where this node enters or exits. */
@@ -51,15 +53,16 @@ export const INTRO_NODES: SpatialNodeConfig[] = [
     part: 'intro',
     tone: 'primary',
     sizeTier: 'focal',
+    centered: true,
     desktop: {
-      left: '41%',
-      top: '41%',
-      maxWidth: '38vw',
+      left: '50%',
+      top: '50%',
+      maxWidth: 'min(82vw, 42rem)',
     },
     mobile: {
-      left: '7%',
-      top: '32%',
-      maxWidth: '86vw',
+      left: '50%',
+      top: '50%',
+      maxWidth: '88vw',
     },
     scrollRange: {
       enterStart: 0,
@@ -73,7 +76,7 @@ export const INTRO_NODES: SpatialNodeConfig[] = [
     intervalMs: 4900,
     beats: [
       {
-        lines: ['a multidisciplinary creative studio', 'and creative intelligence platform.',],
+        lines: ['a multidisciplinary creative studio', 'and creative intelligence platform.'],
         hoverWhisper: '[a multidisciplinary studio and creative intelligence platform.]',
         durationMs: 4600,
       },
@@ -85,160 +88,17 @@ export const INTRO_NODES: SpatialNodeConfig[] = [
       {
         lines: ['every individual has a different', 'way of seeing the world.'],
         hoverWhisper: '[different minds. different disciplines.]',
-        desktopOffset: { x: 26, y: -22 },
-        mobileOffset: { x: 0, y: -10 },
         durationMs: 5200,
       },
       {
         lines: ['unexpected connections', 'create new possibilities.'],
         hoverWhisper: '[perspectives that wouldn’t usually meet.]',
-        desktopOffset: { x: 26, y: -22 },
-        mobileOffset: { x: 0, y: -10 },
         durationMs: 5300,
       },
       {
         lines: ['creating what hasn’t', 'existed before.'],
         hoverWhisper: '[original cultural projects and commercial work.]',
-        desktopOffset: { x: -22, y: 18 },
-        mobileOffset: { x: 0, y: 8 },
         durationMs: 4900,
-      },
-    ],
-  },
-  {
-    id: 'intro-left-lower',
-    part: 'intro',
-    tone: 'primary',
-    sizeTier: 'anchor',
-    desktop: {
-      left: '7.5%',
-      bottom: '13%',
-      maxWidth: '27vw',
-    },
-    mobile: {
-      left: '7%',
-      bottom: '22%',
-      maxWidth: '74vw',
-    },
-    scrollRange: {
-      enterStart: 0,
-      enterEnd: 0,
-      exitStart: 0.16,
-      exitEnd: 0.52,
-      scrollDrift: { x: -24, y: -28 },
-    },
-    pointerDepth: { x: -5, y: 4 },
-    initialDelayMs: 4100,
-    intervalMs: 6100,
-    beats: [
-      {
-        lines: ['we discover people and decode', 'their creative languages.'],
-        hoverWhisper: '[mapping how people think, create, and express.]',
-        durationMs: 5600,
-      },
-      {
-        lines: ['connecting perspectives that', 'wouldn’t usually meet.'],
-        hoverWhisper: '[unconventional combinations of talent.]',
-        durationMs: 5900,
-      },
-      {
-        lines: ['different minds.', 'different disciplines.'],
-        hoverWhisper: '[unconventional combinations.]',
-        durationMs: 5700,
-      },
-      {
-        lines: ['cultural projects', 'and commercial work.'],
-        hoverWhisper: '[built from unexpected connections.]',
-        durationMs: 5400,
-      },
-    ],
-  },
-  {
-    id: 'intro-right-anchor',
-    part: 'intro',
-    tone: 'primary',
-    sizeTier: 'anchor',
-    desktop: {
-      right: '7.5%',
-      bottom: '11%',
-      width: 'clamp(210px, 18vw, 270px)',
-      maxWidth: '25vw',
-    },
-    mobile: {
-      right: '7%',
-      bottom: '8.5%',
-      width: '56vw',
-      maxWidth: '58vw',
-    },
-    scrollRange: {
-      enterStart: 0,
-      enterEnd: 0,
-      exitStart: 0.22,
-      exitEnd: 0.58,
-      scrollDrift: { x: 20, y: -24 },
-    },
-    pointerDepth: { x: 4, y: -4 },
-    initialDelayMs: 5700,
-    intervalMs: 7800,
-    beats: [
-      {
-        lines: ['creative intelligence.', '[multidisciplinary studio]'],
-        hoverWhisper: '[discovering people across disciplines.]',
-        durationMs: 7800,
-      },
-      {
-        lines: ['unconventional', '[combinations of talent]'],
-        hoverWhisper: '[mapping how minds create and express.]',
-        durationMs: 7600,
-      },
-      {
-        lines: ['cultural & commercial', '[built together]'],
-        durationMs: 7600,
-      },
-    ],
-  },
-  {
-    id: 'intro-upper-whisper',
-    part: 'intro',
-    tone: 'whisper',
-    sizeTier: 'whisper',
-    desktop: {
-      left: '9.5%',
-      top: '15%',
-      maxWidth: '25vw',
-    },
-    mobile: {
-      left: '7%',
-      top: '9%',
-      maxWidth: '72vw',
-    },
-    scrollRange: {
-      enterStart: 0,
-      enterEnd: 0,
-      exitStart: 0.08,
-      exitEnd: 0.42,
-      scrollDrift: { x: -16, y: -36 },
-    },
-    pointerDepth: { x: -4, y: -5 },
-    initialDelayMs: 3400,
-    intervalMs: 5500,
-    beats: [
-      {
-        lines: ['we map the ways people', 'think, create, and express.'],
-        durationMs: 5500,
-      },
-      {
-        lines: ['human capability has', 'no fixed boundaries.'],
-        hoverWhisper: '[bringing unusual talent combinations together.]',
-        desktopOffset: { x: 28, y: 18 },
-        mobileOffset: { x: 0, y: 6 },
-        durationMs: 5800,
-      },
-      {
-        lines: ['original cultural projects.', 'original commercial work.'],
-        desktopOffset: { x: 12, y: -6 },
-        mobileOffset: { x: 0, y: 0 },
-        durationMs: 5200,
       },
     ],
   },

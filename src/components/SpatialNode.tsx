@@ -141,6 +141,9 @@ export function SpatialNode({
 
   const isBottomAnchored = Boolean(coords.bottom);
 
+  const isCentered = Boolean(config.centered);
+  const centerTransformPrefix = isCentered ? 'translate(-50%, -50%) ' : '';
+
   const nodeStyle: CSSProperties & { '--node-max-width'?: string } = {
     top: coords.top,
     bottom: coords.bottom,
@@ -150,13 +153,13 @@ export function SpatialNode({
     maxWidth: coords.maxWidth,
     '--node-max-width': coords.width ?? coords.maxWidth ?? 'none',
     opacity: effectiveOpacity,
-    transform: `translate3d(${stageX.toFixed(2)}px, ${stageY.toFixed(2)}px, 0)`,
+    transform: `${centerTransformPrefix}translate3d(${stageX.toFixed(2)}px, ${stageY.toFixed(2)}px, 0)`,
     pointerEvents: effectiveOpacity > 0.25 ? 'auto' : 'none',
   };
 
   return (
     <div
-      className={`spatial-node node-size--${config.sizeTier} node-tone--${config.tone}`}
+      className={`spatial-node ${isCentered ? 'spatial-node--centered' : ''} node-size--${config.sizeTier} node-tone--${config.tone}`}
       style={nodeStyle}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}

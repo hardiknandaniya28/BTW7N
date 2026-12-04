@@ -184,6 +184,30 @@ html[data-theme-ready='true'] .canvas-stage {
   position: relative;
 }
 
+.spatial-node--centered {
+  text-align: center;
+  width: min(86vw, 42rem);
+}
+
+.spatial-node--centered .spatial-node__stack {
+  display: grid;
+  place-items: center;
+}
+
+.spatial-node--centered .spatial-node__layer {
+  grid-area: 1 / 1;
+  width: 100%;
+}
+
+.spatial-node--centered .spatial-node__layer--outgoing {
+  position: relative;
+  top: auto;
+  bottom: auto;
+  left: auto;
+  width: 100%;
+  max-width: none;
+}
+
 .spatial-node__layer {
   transition: transform 900ms var(--ease-calm);
 }
