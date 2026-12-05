@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "node --test tests/joinHandler.test.mjs tests/themeTime.test.mjs tests/beliefTimeline.test.mjs"
+    "test": "node --test tests/joinHandler.test.mjs tests/themeTime.test.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

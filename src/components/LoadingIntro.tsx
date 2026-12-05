@@ -1,9 +1,8 @@
-import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './LoadingIntro.css';
 
 interface LoadingIntroProps {
   prefersReducedMotion: boolean;
-  targetBrandRef: RefObject<HTMLDivElement | null>;
   onRevealStart: () => void;
   onComplete: () => void;
 }
@@ -89,7 +88,6 @@ function buildArchiveColumns(): string[][] {
 
 export function LoadingIntro({
   prefersReducedMotion,
-  targetBrandRef,
   onRevealStart,
   onComplete,
 }: LoadingIntroProps) {
@@ -123,18 +121,10 @@ export function LoadingIntro({
     const startCenterY = wrapRect.top + sourceEl.offsetTop + sourceEl.offsetHeight / 2;
     const sourceFontSize = parseFloat(window.getComputedStyle(sourceEl).fontSize) || 48;
 
-    const targetEl = targetBrandRef.current;
-    let targetCenterX = window.innerWidth / 2;
-    let targetCenterY = window.innerHeight / 2;
-    let scale = 0.5;
-
-    if (targetEl) {
-      const targetRect = targetEl.getBoundingClientRect();
-      targetCenterX = targetRect.left + targetRect.width / 2;
-      targetCenterY = targetRect.top + targetRect.height / 2;
-      const targetFontSize = parseFloat(window.getComputedStyle(targetEl).fontSize) || 32;
-      scale = targetFontSize / sourceFontSize;
-    }
+    const targetCenterX = window.innerWidth / 2;
+    const targetCenterY = window.innerHeight / 2;
+    const targetFontSize = window.innerWidth < 768 ? 26 : 36;
+    const scale = targetFontSize / sourceFontSize;
 
     const dx = targetCenterX - startCenterX;
     const dy = targetCenterY - startCenterY;
@@ -142,7 +132,7 @@ export function LoadingIntro({
     setBrandTransform(
       `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`,
     );
-  }, [targetBrandRef]);
+  }, []);
 
   useEffect(() => {
     if (!isMovingToCenter) return;

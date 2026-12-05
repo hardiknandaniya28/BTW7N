@@ -19,7 +19,6 @@ export function App() {
   const [cueVisible, setCueVisible] = useState(false);
   const [introDone, setIntroDone] = useState(false);
   const [beliefRevealing, setBeliefRevealing] = useState(false);
-  const beliefBrandRef = useRef<HTMLDivElement>(null);
 
   const handleRevealStart = useCallback(() => {
     setBeliefRevealing(true);
@@ -70,13 +69,13 @@ export function App() {
   const showIntroCue = cueVisible && scrollProgress < 0.14;
   const showReturnCue = scrollProgress > 0.86 && !isFormOpen;
   const phaseLabel = scrollProgress < 0.5 ? '01 / belief' : '02 / open';
+  const isBeliefCanvas = scrollProgress < 0.42;
 
   return (
     <>
       {!introDone && (
         <LoadingIntro
           prefersReducedMotion={prefersReducedMotion}
-          targetBrandRef={beliefBrandRef}
           onRevealStart={handleRevealStart}
           onComplete={handleIntroComplete}
         />
@@ -85,7 +84,7 @@ export function App() {
       <div
         className={`canvas-stage ${isFormOpen ? 'canvas-stage--form-open' : ''} ${
           !beliefRevealing ? 'canvas-stage--pre-reveal' : ''
-        }`}
+        } ${isBeliefCanvas ? 'canvas-stage--belief-dark' : ''}`}
       >
         {/* Minimal environment index — never a navigation bar */}
         <div
@@ -133,14 +132,13 @@ export function App() {
           </div>
         </div>
 
-        {/* Part One — Belief: BTW7N → VISIONS AND REALITY */}
+        {/* Part One — Editorial Belief Page */}
         <BeliefSequence
           scrollProgress={scrollProgress}
           pointerOffset={pointerOffset}
           isMobile={isMobile}
           prefersReducedMotion={prefersReducedMotion}
-          isLoadingHandOff={!introDone}
-          brandRef={beliefBrandRef}
+          isRevealed={beliefRevealing}
         />
 
         {/* Part Two — Join Us: Who can be part of it */}

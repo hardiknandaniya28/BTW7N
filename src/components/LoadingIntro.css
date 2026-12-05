@@ -130,7 +130,12 @@
 }
 
 .btw7n-loader__brand--settling {
-  color: var(--ink);
+  color: #eaeae6;
+  opacity: 0;
+  transition:
+    opacity 580ms cubic-bezier(0.22, 1, 0.36, 1) 120ms,
+    transform 1250ms cubic-bezier(0.22, 1, 0.36, 1),
+    letter-spacing 1150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Secondary right-side ecosystem words */
