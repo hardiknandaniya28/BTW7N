@@ -20,21 +20,28 @@ export function BeliefSequence({
   pointerOffset,
   prefersReducedMotion,
 }: BeliefSequenceProps) {
-  // Gallery upper shift (0.04 -> 0.44): leaves upper gallery strip at top while black Belief rises
-  const galleryShiftT = smoothstep(0.04, 0.44, scrollProgress);
+  // Belief gallery appears only once visitor scrolls down from the original Homepage
+  const beliefEnterT = smoothstep(0.12, 0.28, scrollProgress);
+  // Gallery upper shift (0.42 -> 0.62): leaves upper gallery strip at top while black Belief rises
+  const galleryShiftT = smoothstep(0.42, 0.62, scrollProgress);
   // Final dissolve into Part Two (Join Us)
-  const exitToJoinT = smoothstep(0.60, 0.70, scrollProgress);
+  const exitToJoinT = smoothstep(0.75, 0.82, scrollProgress);
 
-  // Black Belief section rises cleanly from bottom (0.04 -> 0.42), matching 00:13 -> 00:17
+  const sectionOpacity = beliefEnterT * (1 - exitToJoinT);
+  const isVisible = sectionOpacity > 0.002;
+
+  // Black Belief section rises cleanly from bottom (0.42 -> 0.62), matching 00:13 -> 00:17
   const curtainYPercent = prefersReducedMotion ? 0 : (1 - galleryShiftT) * 100;
   const galleryYPercent = prefersReducedMotion ? 0 : -galleryShiftT * 76;
 
-  // Distorted character assembly scrubs continuously with scroll (0.14 -> 0.48)
+  // Distorted character assembly scrubs continuously with scroll (0.46 -> 0.65)
   // and cleanly reverses when scrolling backwards
-  const assemblyProgress = smoothstep(0.14, 0.48, scrollProgress);
-  const labelAndSummaryT = smoothstep(0.32, 0.52, scrollProgress);
+  const assemblyProgress = smoothstep(0.46, 0.65, scrollProgress);
+  const labelAndSummaryT = smoothstep(0.56, 0.68, scrollProgress);
 
-  const galleryActive = exitToJoinT < 0.96 && galleryShiftT < 0.99;
+  const hasEntered = scrollProgress >= 0.12;
+  const shouldResetSweep = scrollProgress < 0.03;
+  const galleryActive = hasEntered && exitToJoinT < 0.96 && galleryShiftT < 0.99;
   const beliefActive = galleryShiftT > 0.02 && exitToJoinT < 0.95;
 
   return (
@@ -42,11 +49,11 @@ export function BeliefSequence({
       aria-label="belief"
       className="belief-gallery-experience"
       style={{
-        opacity: 1 - exitToJoinT,
-        pointerEvents: exitToJoinT >= 0.95 ? 'none' : 'auto',
-        visibility: exitToJoinT >= 0.99 ? 'hidden' : 'visible',
+        opacity: sectionOpacity,
+        pointerEvents: isVisible && exitToJoinT < 0.95 ? 'auto' : 'none',
+        visibility: isVisible ? 'visible' : 'hidden',
       }}
-      aria-hidden={exitToJoinT >= 0.95}
+      aria-hidden={!isVisible || exitToJoinT >= 0.95}
     >
       {/* Upper 3D Architectural Gallery Corridor */}
       <div
@@ -58,6 +65,8 @@ export function BeliefSequence({
         <GalleryScene
           pointerOffset={pointerOffset}
           isActive={galleryActive}
+          hasEntered={hasEntered}
+          shouldResetSweep={shouldResetSweep}
           prefersReducedMotion={prefersReducedMotion}
           scrollProgress={scrollProgress}
         />

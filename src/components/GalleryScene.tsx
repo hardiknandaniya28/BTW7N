@@ -2,10 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { PointerOffset } from '../hooks/usePointerParallax';
+import { smoothstep } from '../utils/math';
 
 interface GallerySceneProps {
   pointerOffset: PointerOffset;
   isActive: boolean;
+  hasEntered: boolean;
+  shouldResetSweep: boolean;
   prefersReducedMotion: boolean;
   scrollProgress: number;
 }
@@ -166,6 +169,8 @@ function createFloorTileTexture(): THREE.CanvasTexture {
 export function GalleryScene({
   pointerOffset,
   isActive,
+  hasEntered,
+  shouldResetSweep,
   prefersReducedMotion,
   scrollProgress,
 }: GallerySceneProps) {
@@ -173,12 +178,19 @@ export function GalleryScene({
   const pointerRef = useRef(pointerOffset);
   const scrollRef = useRef(scrollProgress);
   const isActiveRef = useRef(isActive);
+  const sweepStartMsRef = useRef<number | null>(hasEntered ? performance.now() : null);
   const startLoopRef = useRef<(() => void) | null>(null);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
 
   pointerRef.current = pointerOffset;
   scrollRef.current = scrollProgress;
   isActiveRef.current = isActive;
+
+  if (shouldResetSweep) {
+    sweepStartMsRef.current = null;
+  } else if (hasEntered && sweepStartMsRef.current === null) {
+    sweepStartMsRef.current = performance.now();
+  }
 
   useEffect(() => {
     const container = mountRef.current;
@@ -453,8 +465,7 @@ export function GalleryScene({
     };
     window.addEventListener('resize', handleResize);
 
-    // Opening overhead-to-corridor camera sweep (matches 00:00 -> 00:06 of video)
-    const startMs = performance.now();
+    // Opening overhead-to-corridor camera sweep (starts when entering Belief from Homepage)
     const introDurationSec = 4.2;
     let rafId: number | null = null;
     let currentCamX = 0;
@@ -463,13 +474,15 @@ export function GalleryScene({
     const easeOutCubic = (x: number) => 1 - Math.pow(1 - x, 3);
 
     const render = (nowMs: number) => {
-      const elapsedSec = (nowMs - startMs) / 1000;
+      const sweepStart = sweepStartMsRef.current;
       const introT = prefersReducedMotion
         ? 1
-        : easeOutCubic(Math.min(1, elapsedSec / introDurationSec));
+        : sweepStart === null
+          ? 0
+          : easeOutCubic(Math.min(1, Math.max(0, (nowMs - sweepStart) / 1000) / introDurationSec));
 
       // Subtle scroll push enhances depth as gallery lifts into top bar
-      const scrollPush = Math.min(1, scrollRef.current / 0.45);
+      const scrollPush = smoothstep(0.36, 0.62, scrollRef.current);
 
       const targetCamX = prefersReducedMotion ? 0 : pointerRef.current.x * 0.28;
       const targetLookX = prefersReducedMotion ? 0 : pointerRef.current.x * 0.14;

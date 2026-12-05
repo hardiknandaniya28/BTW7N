@@ -68,11 +68,11 @@ html[data-theme-ready='true'] .canvas-stage {
     color 650ms var(--ease-calm);
 }
 
-/* Continuous scroll track: Hero -> Belief -> Join Us */
+/* Continuous scroll track: Hero -> Belief Gallery -> Join Us */
 .canvas-track {
   position: relative;
   width: 100%;
-  height: 340vh;
+  height: 440vh;
 }
 
 .canvas-stage {
@@ -102,24 +102,19 @@ html[data-theme-ready='true'] .canvas-stage {
   color: var(--ink);
 }
 
-/* Top-left persistent minimal brand mark */
-.header-brand {
+/* Top-left persistent header brand target anchor */
+.header-brand-anchor {
   position: absolute;
   top: 4.8%;
   left: clamp(1.25rem, 2.8vw, 2.75rem);
-  z-index: 45;
+  z-index: 4;
   font-size: 0.92rem;
   line-height: 1;
   letter-spacing: 0.06em;
   font-weight: 500;
-  color: var(--ink);
+  visibility: hidden;
   pointer-events: none;
   user-select: none;
-  transition: opacity 420ms var(--ease-calm), color 520ms var(--ease-calm);
-}
-
-.header-brand--hidden {
-  opacity: 0;
 }
 
 /* Minimal studio index mark */
@@ -207,7 +202,7 @@ html[data-theme-ready='true'] .canvas-stage {
 .belief-gallery-experience {
   position: absolute;
   inset: 0;
-  z-index: 15;
+  z-index: 1;
   overflow: hidden;
   will-change: opacity;
 }
@@ -320,6 +315,7 @@ html[data-theme-ready='true'] .canvas-stage {
 /* Spatial text nodes */
 .spatial-node {
   position: absolute;
+  z-index: 10;
   margin: 0;
   padding: 0;
   text-align: left;
@@ -473,6 +469,7 @@ html[data-theme-ready='true'] .canvas-stage {
 /* Part 2 focal joining composition */
 .join-focal {
   position: absolute;
+  z-index: 12;
   left: 36%;
   top: 36%;
   max-width: 39vw;
@@ -802,10 +799,10 @@ html[data-theme-ready='true'] .canvas-stage {
 /* Mobile recomposition */
 @media (max-width: 767px) {
   .canvas-track {
-    height: 310vh;
+    height: 400vh;
   }
 
-  .header-brand {
+  .header-brand-anchor {
     top: 3.4%;
     left: 6vw;
     font-size: 0.86rem;
