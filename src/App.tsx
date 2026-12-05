@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BeliefSequence } from './components/BeliefSequence';
 import { JoiningSection } from './components/JoiningSection';
+import { LoadingIntro } from './components/LoadingIntro';
 import { SpatialNode } from './components/SpatialNode';
 import { JOIN_ECHO_NODES } from './data/composition';
 import { usePointerParallax } from './hooks/usePointerParallax';
@@ -16,12 +17,18 @@ export function App() {
   const pointerOffset = usePointerParallax(!isMobile && !prefersReducedMotion);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [cueVisible, setCueVisible] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
+
+  const handleIntroComplete = useCallback(() => {
+    setIntroDone(true);
+  }, []);
 
   // Let the initial sparse composition breathe before showing the quiet scroll whisper
   useEffect(() => {
+    if (!introDone) return;
     const timer = window.setTimeout(() => setCueVisible(true), 2400);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [introDone]);
 
   const prevProgressRef = useRef(0);
 
@@ -50,7 +57,14 @@ export function App() {
   const phaseLabel = scrollProgress < 0.5 ? '01 / belief' : '02 / open';
 
   return (
-    <main className="canvas-track" ref={trackRef}>
+    <>
+      {!introDone && (
+        <LoadingIntro
+          prefersReducedMotion={prefersReducedMotion}
+          onComplete={handleIntroComplete}
+        />
+      )}
+      <main className="canvas-track" ref={trackRef}>
       <div className={`canvas-stage ${isFormOpen ? 'canvas-stage--form-open' : ''}`}>
         {/* Minimal environment index — never a navigation bar */}
         <div
@@ -104,6 +118,7 @@ export function App() {
           pointerOffset={pointerOffset}
           isMobile={isMobile}
           prefersReducedMotion={prefersReducedMotion}
+          paused={!introDone}
         />
 
         {/* Part Two — Join Us: Who can be part of it */}
@@ -158,6 +173,7 @@ export function App() {
         )}
       </div>
     </main>
+    </>
   );
 }
 

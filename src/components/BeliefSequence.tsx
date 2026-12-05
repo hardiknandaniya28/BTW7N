@@ -8,6 +8,7 @@ interface BeliefSequenceProps {
   pointerOffset: PointerOffset;
   isMobile: boolean;
   prefersReducedMotion: boolean;
+  paused?: boolean;
 }
 
 const BELIEF_SCROLL_WINDOW = {
@@ -23,6 +24,7 @@ export function BeliefSequence({
   pointerOffset,
   isMobile,
   prefersReducedMotion,
+  paused = false,
 }: BeliefSequenceProps) {
   const [elapsedMs, setElapsedMs] = useState(0);
   const [cycleId, setCycleId] = useState(0);
@@ -40,6 +42,7 @@ export function BeliefSequence({
   }, [scrollProgress]);
 
   useEffect(() => {
+    if (paused) return;
     const start = performance.now();
     const timers: number[] = [];
 
@@ -62,7 +65,7 @@ export function BeliefSequence({
         window.clearTimeout(id);
       }
     };
-  }, [cycleId]);
+  }, [cycleId, paused]);
 
   const { showBrand, showVisions, showAnd, showReality } = resolveBeliefStage(
     elapsedMs,
