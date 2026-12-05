@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { BeliefSequence } from './components/BeliefSequence';
 import { JoiningSection } from './components/JoiningSection';
-import { LoadingIntro } from './components/LoadingIntro';
 import { SpatialNode } from './components/SpatialNode';
 import { JOIN_ECHO_NODES } from './data/composition';
 import { usePointerParallax } from './hooks/usePointerParallax';
@@ -11,7 +10,6 @@ import { useViewport } from './hooks/useViewport';
 
 export function App() {
   const trackRef = useRef<HTMLDivElement>(null);
-  const headerBrandAnchorRef = useRef<HTMLSpanElement>(null);
 
   const { isMobile, prefersReducedMotion } = useViewport();
   const { activeTheme, isManual, toggleTheme, resetToAuto } = useThemeMode();
@@ -19,10 +17,11 @@ export function App() {
   const pointerOffset = usePointerParallax(!isMobile && !prefersReducedMotion);
 
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [heroSettled, setHeroSettled] = useState(false);
+  const [cueVisible, setCueVisible] = useState(false);
 
-  const handleIntroSettled = useCallback(() => {
-    setHeroSettled(true);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setCueVisible(true), 2400);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const prevProgressRef = useRef(0);
@@ -47,39 +46,31 @@ export function App() {
     });
   };
 
-  const showHeroCue = heroSettled && scrollProgress < 0.08;
+  const showGalleryCue = cueVisible && scrollProgress < 0.08;
   const showReturnCue = scrollProgress > 0.88 && !isFormOpen;
 
-  const phaseLabel =
-    scrollProgress < 0.14
-      ? '00 / index'
-      : scrollProgress < 0.68
-        ? '01 / belief'
-        : '02 / open';
-
-  // Keep canvas dark through Hero + Belief, then restore Day/Night theme for Join Us
-  const isDarkHeroOrBelief = scrollProgress < 0.68;
-  const hideHeaderMeta = scrollProgress < 0.12 || (isFormOpen && isMobile);
+  const phaseLabel = scrollProgress < 0.68 ? '01 / belief' : '02 / open';
+  const isDarkBelief = scrollProgress < 0.68;
+  const hideMobileFormHeader = isFormOpen && isMobile;
 
   return (
     <main className="canvas-track" ref={trackRef}>
       <div
         className={`canvas-stage ${isFormOpen ? 'canvas-stage--form-open' : ''} ${
-          isDarkHeroOrBelief ? 'canvas-stage--belief-dark' : ''
+          isDarkBelief ? 'canvas-stage--belief-dark' : ''
         }`}
       >
-        {/* Top-left layout anchor marking BTW7N's target header position */}
+        {/* Minimal top-left studio mark */}
         <span
-          ref={headerBrandAnchorRef}
-          className="header-brand-anchor"
-          aria-hidden="true"
+          className={`header-brand ${hideMobileFormHeader ? 'header-brand--hidden' : ''}`}
+          aria-hidden={hideMobileFormHeader}
         >
           BTW7N
         </span>
 
-        {/* Top-right environment phase & theme control */}
+        {/* Minimal top-right phase & Day/Night control */}
         <div
-          className={`studio-mark ${hideHeaderMeta ? 'studio-mark--hidden' : ''}`}
+          className={`studio-mark ${hideMobileFormHeader ? 'studio-mark--hidden' : ''}`}
         >
           <div className="studio-mark__meta">
             <span className="studio-mark__phase" aria-hidden="true">
@@ -93,7 +84,7 @@ export function App() {
                 type="button"
                 className="theme-toggle"
                 onClick={toggleTheme}
-                tabIndex={hideHeaderMeta ? -1 : 0}
+                tabIndex={hideMobileFormHeader ? -1 : 0}
                 aria-label={`switch to ${activeTheme === 'day' ? 'night' : 'day'} mode (currently ${activeTheme}${isManual ? ', manual' : ', automatic'})`}
                 title={
                   isManual
@@ -109,7 +100,7 @@ export function App() {
                   type="button"
                   className="theme-reset"
                   onClick={resetToAuto}
-                  tabIndex={hideHeaderMeta ? -1 : 0}
+                  tabIndex={hideMobileFormHeader ? -1 : 0}
                   aria-label="return to automatic day and night mode"
                   title="Return to automatic time-based mode"
                 >
@@ -120,20 +111,10 @@ export function App() {
           </div>
         </div>
 
-        {/* Stage 1 & 3 — Opening Homepage Hero + Persistent BTW7N Brand */}
-        <LoadingIntro
-          scrollProgress={scrollProgress}
-          prefersReducedMotion={prefersReducedMotion}
-          headerBrandAnchorRef={headerBrandAnchorRef}
-          hideBrandOnMobileForm={isFormOpen && isMobile}
-          onIntroSettled={handleIntroSettled}
-        />
-
-        {/* Stage 2 & 4 — Scroll-Driven Black Belief Section Reveal */}
+        {/* Part One — 3D Gallery Corridor -> Scroll-Driven Black Belief Reveal */}
         <BeliefSequence
           scrollProgress={scrollProgress}
           pointerOffset={pointerOffset}
-          isMobile={isMobile}
           prefersReducedMotion={prefersReducedMotion}
         />
 
@@ -166,11 +147,11 @@ export function App() {
         />
 
         {/* Subtle continuation cue */}
-        {showHeroCue && (
+        {showGalleryCue && (
           <button
             type="button"
             className="canvas-cue canvas-cue--hero"
-            onClick={() => scrollToProgress(0.45)}
+            onClick={() => scrollToProgress(0.5)}
             aria-label="scroll to belief"
           >
             scroll ↓
