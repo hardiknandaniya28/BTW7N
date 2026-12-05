@@ -18,10 +18,25 @@ export function App() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [cueVisible, setCueVisible] = useState(false);
   const [introDone, setIntroDone] = useState(false);
+  const [beliefRevealing, setBeliefRevealing] = useState(false);
+  const beliefBrandRef = useRef<HTMLDivElement>(null);
+
+  const handleRevealStart = useCallback(() => {
+    setBeliefRevealing(true);
+  }, []);
 
   const handleIntroComplete = useCallback(() => {
+    setBeliefRevealing(true);
     setIntroDone(true);
   }, []);
+
+  // If the visitor scrolls straight into Part 2 while the intro is finishing, clear the overlay smoothly
+  useEffect(() => {
+    if (!introDone && scrollProgress > 0.14) {
+      setBeliefRevealing(true);
+      setIntroDone(true);
+    }
+  }, [introDone, scrollProgress]);
 
   // Let the initial sparse composition breathe before showing the quiet scroll whisper
   useEffect(() => {
@@ -61,11 +76,17 @@ export function App() {
       {!introDone && (
         <LoadingIntro
           prefersReducedMotion={prefersReducedMotion}
+          targetBrandRef={beliefBrandRef}
+          onRevealStart={handleRevealStart}
           onComplete={handleIntroComplete}
         />
       )}
       <main className="canvas-track" ref={trackRef}>
-      <div className={`canvas-stage ${isFormOpen ? 'canvas-stage--form-open' : ''}`}>
+      <div
+        className={`canvas-stage ${isFormOpen ? 'canvas-stage--form-open' : ''} ${
+          !beliefRevealing ? 'canvas-stage--pre-reveal' : ''
+        }`}
+      >
         {/* Minimal environment index — never a navigation bar */}
         <div
           className={`studio-mark ${isFormOpen && isMobile ? 'studio-mark--hidden' : ''}`}
@@ -118,7 +139,8 @@ export function App() {
           pointerOffset={pointerOffset}
           isMobile={isMobile}
           prefersReducedMotion={prefersReducedMotion}
-          paused={!introDone}
+          isLoadingHandOff={!introDone}
+          brandRef={beliefBrandRef}
         />
 
         {/* Part Two — Join Us: Who can be part of it */}

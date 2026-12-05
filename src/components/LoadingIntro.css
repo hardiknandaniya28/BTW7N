@@ -2,9 +2,10 @@
   position: fixed;
   inset: 0;
   z-index: 100;
-  background-color: #000000;
+  background-color: transparent;
   color: #ffffff;
   overflow: hidden;
+  overscroll-behavior: none;
   font-family:
     'Inter',
     -apple-system,
@@ -13,19 +14,32 @@
     Arial,
     sans-serif;
   user-select: none;
-  opacity: 1;
-  transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: auto;
 }
 
-.btw7n-loader--exiting {
-  opacity: 0;
+.btw7n-loader--passthrough {
   pointer-events: none;
+}
+
+.btw7n-loader__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-color: #000000;
+  opacity: 1;
+  transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.btw7n-loader__backdrop--fading {
+  opacity: 0;
 }
 
 /* Dense background typographic archive columns */
 .btw7n-loader__archive {
   position: absolute;
   inset: 1.5vh 1.6vw;
+  z-index: 2;
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   column-gap: clamp(0.6rem, 1.4vw, 1.35rem);
@@ -44,8 +58,14 @@
   white-space: nowrap;
   overflow: hidden;
   clip-path: inset(0 0 100% 0);
+  opacity: 1;
   animation: loaderColReveal var(--col-dur, 900ms) steps(26, end) var(--col-delay, 0ms) forwards;
-  will-change: clip-path;
+  transition: opacity 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--col-exit-delay, 0ms);
+  will-change: clip-path, opacity;
+}
+
+.btw7n-loader__col--exiting {
+  opacity: 0;
 }
 
 @keyframes loaderColReveal {
@@ -63,7 +83,7 @@
   text-overflow: clip;
 }
 
-/* Dominant main BTW7N brand typography (left-center) */
+/* Dominant main BTW7N brand typography (left-center -> travels smoothly to center) */
 .btw7n-loader__brand-wrap {
   position: absolute;
   left: 3.8vw;
@@ -75,18 +95,23 @@
 
 .btw7n-loader__brand {
   margin: 0;
+  display: inline-block;
   font-size: clamp(2.8rem, 6.2vw, 5.6rem);
-  line-height: 0.96;
+  line-height: 1;
   letter-spacing: -0.025em;
   font-weight: 600;
   color: #ffffff;
   text-transform: uppercase;
   white-space: pre-line;
+  transform-origin: center center;
   opacity: 0;
   transform: translate3d(0, 6px, 0);
   transition:
     opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 1250ms cubic-bezier(0.22, 1, 0.36, 1),
+    letter-spacing 1150ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 850ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity, color;
 }
 
 .btw7n-loader__brand--visible {
@@ -99,12 +124,21 @@
   letter-spacing: -0.02em;
 }
 
+.btw7n-loader__brand--moving {
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+
+.btw7n-loader__brand--settling {
+  color: var(--ink);
+}
+
 /* Secondary right-side ecosystem words */
 .btw7n-loader__list {
   position: absolute;
   left: 61vw;
   top: 21%;
-  z-index: 3;
+  z-index: 2;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -124,8 +158,10 @@
   white-space: nowrap;
   opacity: 0;
   clip-path: inset(0 100% 0 0);
+  transform: translate3d(0, 0, 0);
   transition:
-    opacity 180ms linear,
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1) var(--item-exit-delay, 0ms),
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1) var(--item-exit-delay, 0ms),
     clip-path 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -134,23 +170,32 @@
   clip-path: inset(0 0% 0 0);
 }
 
+.btw7n-loader__item--exiting {
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+}
+
 /* Subtle top archive header whisper */
 .btw7n-loader__top-mark {
   position: absolute;
   top: 1.4vh;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 3;
+  z-index: 2;
   font-size: 0.68rem;
   letter-spacing: 0.36em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.52);
   opacity: 0;
-  transition: opacity 400ms ease;
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btw7n-loader__top-mark--visible {
   opacity: 1;
+}
+
+.btw7n-loader__top-mark--exiting {
+  opacity: 0;
 }
 
 /* Tablet */
@@ -233,8 +278,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btw7n-loader {
-    transition-duration: 180ms;
+  .btw7n-loader__backdrop,
+  .btw7n-loader__col,
+  .btw7n-loader__top-mark {
+    transition-duration: 180ms !important;
   }
 
   .btw7n-loader__col {
@@ -244,8 +291,7 @@
 
   .btw7n-loader__brand,
   .btw7n-loader__item {
-    transition-duration: 120ms;
+    transition-duration: 140ms !important;
     clip-path: none;
-    transform: none;
   }
 }

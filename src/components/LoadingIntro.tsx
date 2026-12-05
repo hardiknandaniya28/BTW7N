@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './LoadingIntro.css';
 
 interface LoadingIntroProps {
   prefersReducedMotion: boolean;
+  targetBrandRef: RefObject<HTMLDivElement | null>;
+  onRevealStart: () => void;
   onComplete: () => void;
 }
 
@@ -87,9 +89,13 @@ function buildArchiveColumns(): string[][] {
 
 export function LoadingIntro({
   prefersReducedMotion,
+  targetBrandRef,
+  onRevealStart,
   onComplete,
 }: LoadingIntroProps) {
   const columns = useMemo(() => buildArchiveColumns(), []);
+  const brandRef = useRef<HTMLParagraphElement>(null);
+
   const [brandVisible, setBrandVisible] = useState(prefersReducedMotion);
   const [brandText, setBrandText] = useState('BTW7N');
   const [brandExpanded, setBrandExpanded] = useState(false);
@@ -97,14 +103,71 @@ export function LoadingIntro({
   const [visibleWordCount, setVisibleWordCount] = useState(
     prefersReducedMotion ? ECOSYSTEM_WORDS.length : 0,
   );
-  const [isExiting, setIsExiting] = useState(false);
+
+  // Coordinated transition stages after loading animation finishes
+  const [isMovingToCenter, setIsMovingToCenter] = useState(false);
+  const [isFadingElements, setIsFadingElements] = useState(false);
+  const [isRevealingBelief, setIsRevealingBelief] = useState(false);
+  const [brandTransform, setBrandTransform] = useState<string | undefined>(undefined);
+
+  const computeCenterTransform = useCallback(() => {
+    const sourceEl = brandRef.current;
+    if (!sourceEl) return;
+
+    // Measure untransformed origin center by reading offset relative to viewport
+    const wrapEl = sourceEl.parentElement;
+    if (!wrapEl) return;
+
+    const wrapRect = wrapEl.getBoundingClientRect();
+    const startCenterX = wrapRect.left + sourceEl.offsetLeft + sourceEl.offsetWidth / 2;
+    const startCenterY = wrapRect.top + sourceEl.offsetTop + sourceEl.offsetHeight / 2;
+    const sourceFontSize = parseFloat(window.getComputedStyle(sourceEl).fontSize) || 48;
+
+    const targetEl = targetBrandRef.current;
+    let targetCenterX = window.innerWidth / 2;
+    let targetCenterY = window.innerHeight / 2;
+    let scale = 0.5;
+
+    if (targetEl) {
+      const targetRect = targetEl.getBoundingClientRect();
+      targetCenterX = targetRect.left + targetRect.width / 2;
+      targetCenterY = targetRect.top + targetRect.height / 2;
+      const targetFontSize = parseFloat(window.getComputedStyle(targetEl).fontSize) || 32;
+      scale = targetFontSize / sourceFontSize;
+    }
+
+    const dx = targetCenterX - startCenterX;
+    const dy = targetCenterY - startCenterY;
+
+    setBrandTransform(
+      `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`,
+    );
+  }, [targetBrandRef]);
+
+  useEffect(() => {
+    if (!isMovingToCenter) return;
+    const frameId = window.requestAnimationFrame(() => {
+      computeCenterTransform();
+    });
+    window.addEventListener('resize', computeCenterTransform);
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      window.removeEventListener('resize', computeCenterTransform);
+    };
+  }, [isMovingToCenter, computeCenterTransform]);
 
   useEffect(() => {
     const timers: number[] = [];
 
     if (prefersReducedMotion) {
-      timers.push(window.setTimeout(() => setIsExiting(true), 1050));
-      timers.push(window.setTimeout(onComplete, 1280));
+      timers.push(
+        window.setTimeout(() => {
+          setIsFadingElements(true);
+          setIsRevealingBelief(true);
+          onRevealStart();
+        }, 900),
+      );
+      timers.push(window.setTimeout(onComplete, 1180));
       return () => {
         for (const id of timers) window.clearTimeout(id);
       };
@@ -113,7 +176,7 @@ export function LoadingIntro({
     // Subtle top archive label
     timers.push(window.setTimeout(() => setTopMarkVisible(true), 90));
 
-    // Main BTW7N reveal -> controlled character scrambling/expansion -> clean resolution
+    // Phase A (Existing loading animation — preserved intact): 260ms -> 2070ms
     for (const frame of BRAND_FRAMES) {
       timers.push(
         window.setTimeout(() => {
@@ -124,7 +187,6 @@ export function LoadingIntro({
       );
     }
 
-    // Right-side ecosystem list progressive line-by-line reveal
     ECOSYSTEM_WORDS.forEach((_, idx) => {
       const revealAt = 620 + idx * 195;
       timers.push(
@@ -134,25 +196,55 @@ export function LoadingIntro({
       );
     });
 
-    // Hold full resolved composition briefly (~750ms), then dissolve smoothly into site
-    timers.push(window.setTimeout(() => setIsExiting(true), 2950));
-    timers.push(window.setTimeout(onComplete, 3550));
+    // Phase B — Continuous Loading -> Belief Page Transition (~1850ms):
+    // 0–20% (2650ms): BTW7N starts moving horizontally from left toward exact center
+    timers.push(
+      window.setTimeout(() => {
+        setIsMovingToCenter(true);
+      }, 2650),
+    );
+
+    // 20–50% (2920ms): Archive columns & right-side ecosystem list progressively fade out
+    timers.push(
+      window.setTimeout(() => {
+        setIsFadingElements(true);
+      }, 2920),
+    );
+
+    // 50–75% (3580ms): BTW7N nears center; black loading backdrop dissolves to reveal Belief page
+    timers.push(
+      window.setTimeout(() => {
+        setIsRevealingBelief(true);
+        onRevealStart();
+      }, 3580),
+    );
+
+    // 75–100% (4520ms): Belief page is fully visible, BTW7N settled seamlessly into center; hand off
+    timers.push(window.setTimeout(onComplete, 4520));
 
     return () => {
       for (const id of timers) window.clearTimeout(id);
     };
-  }, [prefersReducedMotion, onComplete]);
+  }, [prefersReducedMotion, onRevealStart, onComplete]);
 
   return (
     <div
-      className={`btw7n-loader ${isExiting ? 'btw7n-loader--exiting' : ''}`}
+      className={`btw7n-loader ${isRevealingBelief ? 'btw7n-loader--passthrough' : ''}`}
       role="status"
       aria-label="Loading BTW7N"
     >
+      {/* Solid #000 backdrop prevents Belief page flash until 50–75% reveal stage */}
+      <div
+        className={`btw7n-loader__backdrop ${
+          isRevealingBelief ? 'btw7n-loader__backdrop--fading' : ''
+        }`}
+        aria-hidden="true"
+      />
+
       <div
         className={`btw7n-loader__top-mark ${
           topMarkVisible ? 'btw7n-loader__top-mark--visible' : ''
-        }`}
+        } ${isFadingElements ? 'btw7n-loader__top-mark--exiting' : ''}`}
         aria-hidden="true"
       >
         BTW7N
@@ -163,11 +255,14 @@ export function LoadingIntro({
         {columns.map((lines, colIdx) => (
           <div
             key={colIdx}
-            className="btw7n-loader__col"
+            className={`btw7n-loader__col ${
+              isFadingElements ? 'btw7n-loader__col--exiting' : ''
+            }`}
             style={
               {
                 '--col-delay': `${80 + colIdx * 125}ms`,
                 '--col-dur': `${760 + (colIdx % 3) * 140}ms`,
+                '--col-exit-delay': `${(COLUMN_COUNT - 1 - colIdx) * 55}ms`,
               } as React.CSSProperties
             }
           >
@@ -180,12 +275,16 @@ export function LoadingIntro({
         ))}
       </div>
 
-      {/* Main kinetic BTW7N brand text */}
+      {/* Same BTW7N text physically travelling from left to center */}
       <div className="btw7n-loader__brand-wrap">
         <p
+          ref={brandRef}
           className={`btw7n-loader__brand ${
             brandVisible ? 'btw7n-loader__brand--visible' : ''
-          } ${brandExpanded ? 'btw7n-loader__brand--expanded' : ''}`}
+          } ${brandExpanded ? 'btw7n-loader__brand--expanded' : ''} ${
+            isMovingToCenter ? 'btw7n-loader__brand--moving' : ''
+          } ${isRevealingBelief ? 'btw7n-loader__brand--settling' : ''}`}
+          style={brandTransform ? { transform: brandTransform } : undefined}
         >
           {brandText}
         </p>
@@ -198,7 +297,12 @@ export function LoadingIntro({
             key={word}
             className={`btw7n-loader__item ${
               idx < visibleWordCount ? 'btw7n-loader__item--visible' : ''
-            }`}
+            } ${isFadingElements ? 'btw7n-loader__item--exiting' : ''}`}
+            style={
+              {
+                '--item-exit-delay': `${idx * 40}ms`,
+              } as React.CSSProperties
+            }
           >
             {word}
           </li>

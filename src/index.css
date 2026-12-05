@@ -89,6 +89,10 @@ html[data-theme-ready='true'] .canvas-stage {
   overscroll-behavior: contain;
 }
 
+.canvas-stage--pre-reveal .studio-mark {
+  opacity: 0;
+}
+
 /* Minimal studio index mark */
 .studio-mark {
   position: absolute;
@@ -201,6 +205,20 @@ html[data-theme-ready='true'] .canvas-stage {
   transform: translate(-50%, -50%) scale(1);
   filter: blur(0);
   animation: brandEnter 820ms var(--ease-calm) both;
+}
+
+.belief-brand--settled {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  filter: blur(0);
+  animation: none;
+}
+
+.belief-brand--handoff-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+  pointer-events: none;
 }
 
 .belief-brand--hidden {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 import { PointerOffset } from '../hooks/usePointerParallax';
 import { BELIEF_TIMINGS_MS, resolveBeliefStage } from '../utils/beliefTimeline';
 import { computeScrollMotion } from '../utils/math';
@@ -8,7 +8,10 @@ interface BeliefSequenceProps {
   pointerOffset: PointerOffset;
   isMobile: boolean;
   prefersReducedMotion: boolean;
-  paused?: boolean;
+  /** True while the loading overlay owns the BTW7N centerpiece and is travelling to center. */
+  isLoadingHandOff?: boolean;
+  /** Optional ref used by LoadingIntro to measure the exact target center position. */
+  brandRef?: RefObject<HTMLDivElement | null>;
 }
 
 const BELIEF_SCROLL_WINDOW = {
@@ -24,11 +27,22 @@ export function BeliefSequence({
   pointerOffset,
   isMobile,
   prefersReducedMotion,
-  paused = false,
+  isLoadingHandOff = false,
+  brandRef,
 }: BeliefSequenceProps) {
   const [elapsedMs, setElapsedMs] = useState(0);
   const [cycleId, setCycleId] = useState(0);
+  const [settledFromLoader, setSettledFromLoader] = useState(false);
+  const prevHandOffRef = useRef(isLoadingHandOff);
   const visitedJoinRef = useRef(false);
+
+  // Detect exact moment LoadingIntro hands off BTW7N so it stays steady with zero re-fade
+  useEffect(() => {
+    if (prevHandOffRef.current && !isLoadingHandOff) {
+      setSettledFromLoader(true);
+    }
+    prevHandOffRef.current = isLoadingHandOff;
+  }, [isLoadingHandOff]);
 
   // Replay cleanly from Scene 1 if the visitor travels to Part 2 and returns to the top
   useEffect(() => {
@@ -36,13 +50,14 @@ export function BeliefSequence({
       visitedJoinRef.current = true;
     } else if (visitedJoinRef.current && scrollProgress < 0.03) {
       visitedJoinRef.current = false;
+      setSettledFromLoader(false);
       setElapsedMs(0);
       setCycleId((id) => id + 1);
     }
   }, [scrollProgress]);
 
   useEffect(() => {
-    if (paused) return;
+    if (isLoadingHandOff) return;
     const start = performance.now();
     const timers: number[] = [];
 
@@ -65,7 +80,7 @@ export function BeliefSequence({
         window.clearTimeout(id);
       }
     };
-  }, [cycleId, paused]);
+  }, [cycleId, isLoadingHandOff]);
 
   const { showBrand, showVisions, showAnd, showReality } = resolveBeliefStage(
     elapsedMs,
@@ -84,6 +99,7 @@ export function BeliefSequence({
   const totalY = (prefersReducedMotion ? 0 : driftY) + py;
 
   const isVisibleOnCanvas = scrollOpacity > 0.04;
+  const brandHiddenForHandoff = isLoadingHandOff && showBrand;
 
   return (
     <section
@@ -96,13 +112,20 @@ export function BeliefSequence({
       }}
       aria-hidden={!isVisibleOnCanvas}
     >
-      {/* Scene 1 — BTW7N */}
+      {/* Scene 1 — BTW7N (kept invisible during LoadingIntro handoff so zero duplicate exists) */}
       <div
+        ref={brandRef}
         key={`brand-${cycleId}`}
         className={`belief-brand ${
-          showBrand ? 'belief-brand--visible' : 'belief-brand--hidden'
+          brandHiddenForHandoff
+            ? 'belief-brand--handoff-hidden'
+            : showBrand
+              ? settledFromLoader
+                ? 'belief-brand--settled'
+                : 'belief-brand--visible'
+              : 'belief-brand--hidden'
         }`}
-        aria-hidden={!showBrand}
+        aria-hidden={!showBrand || brandHiddenForHandoff}
       >
         BTW7N
       </div>
