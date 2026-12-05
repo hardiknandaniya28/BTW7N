@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { smoothstep } from '../utils/math';
 import './LoadingIntro.css';
 
 interface LoadingIntroProps {
+  scrollProgress: number;
   prefersReducedMotion: boolean;
-  onRevealStart: () => void;
-  onComplete: () => void;
+  headerBrandAnchorRef: RefObject<HTMLSpanElement | null>;
+  hideBrandOnMobileForm?: boolean;
+  onIntroSettled: () => void;
 }
 
 const ECOSYSTEM_WORDS = [
@@ -86,10 +89,18 @@ function buildArchiveColumns(): string[][] {
   return columns;
 }
 
+interface BrandDelta {
+  dx: number;
+  dy: number;
+  scale: number;
+}
+
 export function LoadingIntro({
+  scrollProgress,
   prefersReducedMotion,
-  onRevealStart,
-  onComplete,
+  headerBrandAnchorRef,
+  hideBrandOnMobileForm = false,
+  onIntroSettled,
 }: LoadingIntroProps) {
   const columns = useMemo(() => buildArchiveColumns(), []);
   const brandRef = useRef<HTMLParagraphElement>(null);
@@ -97,76 +108,75 @@ export function LoadingIntro({
   const [brandVisible, setBrandVisible] = useState(prefersReducedMotion);
   const [brandText, setBrandText] = useState('BTW7N');
   const [brandExpanded, setBrandExpanded] = useState(false);
+  const [introFinished, setIntroFinished] = useState(prefersReducedMotion);
   const [topMarkVisible, setTopMarkVisible] = useState(prefersReducedMotion);
   const [visibleWordCount, setVisibleWordCount] = useState(
     prefersReducedMotion ? ECOSYSTEM_WORDS.length : 0,
   );
+  const [delta, setDelta] = useState<BrandDelta>({ dx: 0, dy: 0, scale: 0.25 });
 
-  // Coordinated transition stages after loading animation finishes
-  const [isMovingToCenter, setIsMovingToCenter] = useState(false);
-  const [isFadingElements, setIsFadingElements] = useState(false);
-  const [isRevealingBelief, setIsRevealingBelief] = useState(false);
-  const [brandTransform, setBrandTransform] = useState<string | undefined>(undefined);
-
-  const computeCenterTransform = useCallback(() => {
+  // Measure the exact delta from BTW7N's hero position to the top-left header anchor
+  const measureHeaderTarget = useCallback(() => {
     const sourceEl = brandRef.current;
-    if (!sourceEl) return;
+    const anchorEl = headerBrandAnchorRef.current;
+    if (!sourceEl || !anchorEl) return;
 
-    // Measure untransformed origin center by reading offset relative to viewport
     const wrapEl = sourceEl.parentElement;
     if (!wrapEl) return;
 
+    // Only measure single-line resolved BTW7N dimensions
     const wrapRect = wrapEl.getBoundingClientRect();
     const startCenterX = wrapRect.left + sourceEl.offsetLeft + sourceEl.offsetWidth / 2;
     const startCenterY = wrapRect.top + sourceEl.offsetTop + sourceEl.offsetHeight / 2;
     const sourceFontSize = parseFloat(window.getComputedStyle(sourceEl).fontSize) || 48;
 
-    const targetCenterX = window.innerWidth / 2;
-    const targetCenterY = window.innerHeight / 2;
-    const targetFontSize = window.innerWidth < 768 ? 26 : 36;
-    const scale = targetFontSize / sourceFontSize;
+    const anchorRect = anchorEl.getBoundingClientRect();
+    const targetCenterX = anchorRect.left + anchorRect.width / 2;
+    const targetCenterY = anchorRect.top + anchorRect.height / 2;
+    const targetFontSize = parseFloat(window.getComputedStyle(anchorEl).fontSize) || 14;
 
-    const dx = targetCenterX - startCenterX;
-    const dy = targetCenterY - startCenterY;
-
-    setBrandTransform(
-      `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`,
-    );
-  }, []);
+    setDelta({
+      dx: targetCenterX - startCenterX,
+      dy: targetCenterY - startCenterY,
+      scale: targetFontSize / sourceFontSize,
+    });
+  }, [headerBrandAnchorRef]);
 
   useEffect(() => {
-    if (!isMovingToCenter) return;
-    const frameId = window.requestAnimationFrame(() => {
-      computeCenterTransform();
-    });
-    window.addEventListener('resize', computeCenterTransform);
+    const rafId = window.requestAnimationFrame(measureHeaderTarget);
+    window.addEventListener('resize', measureHeaderTarget);
+    let cancelled = false;
+    if (document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        if (!cancelled) measureHeaderTarget();
+      });
+    }
     return () => {
-      window.cancelAnimationFrame(frameId);
-      window.removeEventListener('resize', computeCenterTransform);
+      cancelled = true;
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', measureHeaderTarget);
     };
-  }, [isMovingToCenter, computeCenterTransform]);
+  }, [measureHeaderTarget]);
 
+  // Re-measure cleanly right once BTW7N finishes resolving to single line
+  useEffect(() => {
+    if (!brandExpanded && brandText === 'BTW7N') {
+      const id = window.requestAnimationFrame(measureHeaderTarget);
+      return () => window.cancelAnimationFrame(id);
+    }
+  }, [brandExpanded, brandText, measureHeaderTarget]);
+
+  // Run the opening homepage animation once on load and keep the scene visible
   useEffect(() => {
     const timers: number[] = [];
 
     if (prefersReducedMotion) {
-      timers.push(
-        window.setTimeout(() => {
-          setIsFadingElements(true);
-          setIsRevealingBelief(true);
-          onRevealStart();
-        }, 900),
-      );
-      timers.push(window.setTimeout(onComplete, 1180));
-      return () => {
-        for (const id of timers) window.clearTimeout(id);
-      };
+      onIntroSettled();
+      return;
     }
 
-    // Subtle top archive label
     timers.push(window.setTimeout(() => setTopMarkVisible(true), 90));
 
-    // Phase A (Existing loading animation — preserved intact): 260ms -> 2070ms
     for (const frame of BRAND_FRAMES) {
       timers.push(
         window.setTimeout(() => {
@@ -186,118 +196,118 @@ export function LoadingIntro({
       );
     });
 
-    // Phase B — Continuous Loading -> Belief Page Transition (~1850ms):
-    // 0–20% (2650ms): BTW7N starts moving horizontally from left toward exact center
     timers.push(
       window.setTimeout(() => {
-        setIsMovingToCenter(true);
-      }, 2650),
+        setIntroFinished(true);
+        onIntroSettled();
+      }, 2200),
     );
-
-    // 20–50% (2920ms): Archive columns & right-side ecosystem list progressively fade out
-    timers.push(
-      window.setTimeout(() => {
-        setIsFadingElements(true);
-      }, 2920),
-    );
-
-    // 50–75% (3580ms): BTW7N nears center; black loading backdrop dissolves to reveal Belief page
-    timers.push(
-      window.setTimeout(() => {
-        setIsRevealingBelief(true);
-        onRevealStart();
-      }, 3580),
-    );
-
-    // 75–100% (4520ms): Belief page is fully visible, BTW7N settled seamlessly into center; hand off
-    timers.push(window.setTimeout(onComplete, 4520));
 
     return () => {
       for (const id of timers) window.clearTimeout(id);
     };
-  }, [prefersReducedMotion, onRevealStart, onComplete]);
+  }, [prefersReducedMotion, onIntroSettled]);
+
+  // Scroll-linked progression: 0 -> 1 as user scrolls from Hero into Belief
+  const heroTransitionT = smoothstep(0.02, 0.36, scrollProgress);
+  const heroFadeT = smoothstep(0.14, 0.38, scrollProgress);
+
+  const isScrollingHero = scrollProgress > 0.015;
+  const activeBrandText = isScrollingHero || introFinished ? 'BTW7N' : brandText;
+  const activeBrandExpanded = isScrollingHero || introFinished ? false : brandExpanded;
+
+  const brandX = delta.dx * heroTransitionT;
+  const brandY = delta.dy * heroTransitionT;
+  const brandScale = 1 + (delta.scale - 1) * heroTransitionT;
+  const brandLetterSpacing = -0.025 + 0.085 * heroTransitionT;
+
+  const heroLayerStyle: CSSProperties = {
+    transform: prefersReducedMotion
+      ? 'none'
+      : `translate3d(0, ${(-heroTransitionT * 34).toFixed(2)}vh, 0)`,
+    opacity: 1 - heroFadeT,
+    visibility: heroFadeT >= 0.995 ? 'hidden' : 'visible',
+  };
+
+  const brandStyle: CSSProperties | undefined =
+    heroTransitionT > 0
+      ? {
+          transform: `translate3d(${brandX.toFixed(2)}px, ${brandY.toFixed(2)}px, 0) scale(${brandScale.toFixed(4)})`,
+          letterSpacing: `${brandLetterSpacing.toFixed(4)}em`,
+        }
+      : undefined;
 
   return (
-    <div
-      className={`btw7n-loader ${isRevealingBelief ? 'btw7n-loader--passthrough' : ''}`}
-      role="status"
-      aria-label="Loading BTW7N"
-    >
-      {/* Solid #000 backdrop prevents Belief page flash until 50–75% reveal stage */}
-      <div
-        className={`btw7n-loader__backdrop ${
-          isRevealingBelief ? 'btw7n-loader__backdrop--fading' : ''
-        }`}
-        aria-hidden="true"
-      />
-
-      <div
-        className={`btw7n-loader__top-mark ${
-          topMarkVisible ? 'btw7n-loader__top-mark--visible' : ''
-        } ${isFadingElements ? 'btw7n-loader__top-mark--exiting' : ''}`}
-        aria-hidden="true"
+    <>
+      {/* Opening Homepage Hero Scene — rises upward and dissolves on scroll */}
+      <section
+        aria-label="introduction"
+        className="btw7n-hero-layer"
+        style={heroLayerStyle}
+        aria-hidden={heroFadeT >= 0.995}
       >
-        BTW7N
-      </div>
+        <div className="btw7n-hero-backdrop" aria-hidden="true" />
 
-      {/* Progressive dense archive columns */}
-      <div className="btw7n-loader__archive" aria-hidden="true">
-        {columns.map((lines, colIdx) => (
-          <div
-            key={colIdx}
-            className={`btw7n-loader__col ${
-              isFadingElements ? 'btw7n-loader__col--exiting' : ''
-            }`}
-            style={
-              {
-                '--col-delay': `${80 + colIdx * 125}ms`,
-                '--col-dur': `${760 + (colIdx % 3) * 140}ms`,
-                '--col-exit-delay': `${(COLUMN_COUNT - 1 - colIdx) * 55}ms`,
-              } as React.CSSProperties
-            }
-          >
-            {lines.map((line, lineIdx) => (
-              <span className="btw7n-loader__archive-line" key={lineIdx}>
-                {line}
-              </span>
-            ))}
-          </div>
-        ))}
-      </div>
+        <div
+          className={`btw7n-loader__top-mark ${
+            topMarkVisible ? 'btw7n-loader__top-mark--visible' : ''
+          }`}
+          aria-hidden="true"
+        >
+          BTW7N
+        </div>
 
-      {/* Same BTW7N text physically travelling from left to center */}
-      <div className="btw7n-loader__brand-wrap">
+        {/* Progressive dense archive columns */}
+        <div className="btw7n-loader__archive" aria-hidden="true">
+          {columns.map((lines, colIdx) => (
+            <div
+              key={colIdx}
+              className="btw7n-loader__col"
+              style={
+                {
+                  '--col-delay': `${80 + colIdx * 125}ms`,
+                  '--col-dur': `${760 + (colIdx % 3) * 140}ms`,
+                } as CSSProperties
+              }
+            >
+              {lines.map((line, lineIdx) => (
+                <span className="btw7n-loader__archive-line" key={lineIdx}>
+                  {line}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+
+        {/* Right-side vertical ecosystem word list */}
+        <ul className="btw7n-loader__list">
+          {ECOSYSTEM_WORDS.map((word, idx) => (
+            <li
+              key={word}
+              className={`btw7n-loader__item ${
+                idx < visibleWordCount ? 'btw7n-loader__item--visible' : ''
+              }`}
+            >
+              {word}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Single continuous BTW7N element: starts in Hero left, settles into top-left header */}
+      <div className="btw7n-brand-stage" aria-hidden={hideBrandOnMobileForm}>
         <p
           ref={brandRef}
           className={`btw7n-loader__brand ${
-            brandVisible ? 'btw7n-loader__brand--visible' : ''
-          } ${brandExpanded ? 'btw7n-loader__brand--expanded' : ''} ${
-            isMovingToCenter ? 'btw7n-loader__brand--moving' : ''
-          } ${isRevealingBelief ? 'btw7n-loader__brand--settling' : ''}`}
-          style={brandTransform ? { transform: brandTransform } : undefined}
+            brandVisible || isScrollingHero ? 'btw7n-loader__brand--visible' : ''
+          } ${activeBrandExpanded ? 'btw7n-loader__brand--expanded' : ''} ${
+            hideBrandOnMobileForm ? 'btw7n-loader__brand--hidden-mobile' : ''
+          }`}
+          style={brandStyle}
         >
-          {brandText}
+          {activeBrandText}
         </p>
       </div>
-
-      {/* Right-side vertical ecosystem word list */}
-      <ul className="btw7n-loader__list">
-        {ECOSYSTEM_WORDS.map((word, idx) => (
-          <li
-            key={word}
-            className={`btw7n-loader__item ${
-              idx < visibleWordCount ? 'btw7n-loader__item--visible' : ''
-            } ${isFadingElements ? 'btw7n-loader__item--exiting' : ''}`}
-            style={
-              {
-                '--item-exit-delay': `${idx * 40}ms`,
-              } as React.CSSProperties
-            }
-          >
-            {word}
-          </li>
-        ))}
-      </ul>
-    </div>
+    </>
   );
 }

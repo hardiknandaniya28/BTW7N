@@ -1,38 +1,17 @@
-.btw7n-loader {
-  position: fixed;
+.btw7n-hero-layer {
+  position: absolute;
   inset: 0;
-  z-index: 100;
-  background-color: transparent;
-  color: #ffffff;
-  overflow: hidden;
-  overscroll-behavior: none;
-  font-family:
-    'Inter',
-    -apple-system,
-    BlinkMacSystemFont,
-    'Helvetica Neue',
-    Arial,
-    sans-serif;
-  user-select: none;
-  pointer-events: auto;
-}
-
-.btw7n-loader--passthrough {
+  z-index: 2;
   pointer-events: none;
+  overflow: hidden;
+  will-change: transform, opacity;
 }
 
-.btw7n-loader__backdrop {
+.btw7n-hero-backdrop {
   position: absolute;
   inset: 0;
   z-index: 1;
   background-color: #000000;
-  opacity: 1;
-  transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity;
-}
-
-.btw7n-loader__backdrop--fading {
-  opacity: 0;
 }
 
 /* Dense background typographic archive columns */
@@ -60,12 +39,7 @@
   clip-path: inset(0 0 100% 0);
   opacity: 1;
   animation: loaderColReveal var(--col-dur, 900ms) steps(26, end) var(--col-delay, 0ms) forwards;
-  transition: opacity 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--col-exit-delay, 0ms);
-  will-change: clip-path, opacity;
-}
-
-.btw7n-loader__col--exiting {
-  opacity: 0;
+  will-change: clip-path;
 }
 
 @keyframes loaderColReveal {
@@ -83,12 +57,12 @@
   text-overflow: clip;
 }
 
-/* Dominant main BTW7N brand typography (left-center -> travels smoothly to center) */
-.btw7n-loader__brand-wrap {
+/* Persistent single BTW7N brand element: starts left-center, glides to top-left header on scroll */
+.btw7n-brand-stage {
   position: absolute;
   left: 3.8vw;
   top: 26%;
-  z-index: 3;
+  z-index: 40;
   max-width: 54vw;
   pointer-events: none;
 }
@@ -100,7 +74,7 @@
   line-height: 1;
   letter-spacing: -0.025em;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--ink);
   text-transform: uppercase;
   white-space: pre-line;
   transform-origin: center center;
@@ -108,10 +82,8 @@
   transform: translate3d(0, 6px, 0);
   transition:
     opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 1250ms cubic-bezier(0.22, 1, 0.36, 1),
-    letter-spacing 1150ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 850ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, opacity, color;
+    color 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
 }
 
 .btw7n-loader__brand--visible {
@@ -124,18 +96,8 @@
   letter-spacing: -0.02em;
 }
 
-.btw7n-loader__brand--moving {
-  font-weight: 400;
-  letter-spacing: 0.06em;
-}
-
-.btw7n-loader__brand--settling {
-  color: #eaeae6;
+.btw7n-loader__brand--hidden-mobile {
   opacity: 0;
-  transition:
-    opacity 580ms cubic-bezier(0.22, 1, 0.36, 1) 120ms,
-    transform 1250ms cubic-bezier(0.22, 1, 0.36, 1),
-    letter-spacing 1150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Secondary right-side ecosystem words */
@@ -163,21 +125,14 @@
   white-space: nowrap;
   opacity: 0;
   clip-path: inset(0 100% 0 0);
-  transform: translate3d(0, 0, 0);
   transition:
-    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1) var(--item-exit-delay, 0ms),
-    transform 520ms cubic-bezier(0.22, 1, 0.36, 1) var(--item-exit-delay, 0ms),
+    opacity 180ms linear,
     clip-path 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btw7n-loader__item--visible {
   opacity: 1;
   clip-path: inset(0 0% 0 0);
-}
-
-.btw7n-loader__item--exiting {
-  opacity: 0;
-  transform: translate3d(0, -6px, 0);
 }
 
 /* Subtle top archive header whisper */
@@ -199,10 +154,6 @@
   opacity: 1;
 }
 
-.btw7n-loader__top-mark--exiting {
-  opacity: 0;
-}
-
 /* Tablet */
 @media (max-width: 1023px) {
   .btw7n-loader__archive {
@@ -213,7 +164,7 @@
     display: none;
   }
 
-  .btw7n-loader__brand-wrap {
+  .btw7n-brand-stage {
     left: 4.5vw;
     top: 24%;
     max-width: 48vw;
@@ -254,7 +205,7 @@
     display: none;
   }
 
-  .btw7n-loader__brand-wrap {
+  .btw7n-brand-stage {
     left: 6vw;
     top: 19%;
     max-width: 88vw;
@@ -283,12 +234,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btw7n-loader__backdrop,
-  .btw7n-loader__col,
-  .btw7n-loader__top-mark {
-    transition-duration: 180ms !important;
-  }
-
   .btw7n-loader__col {
     clip-path: inset(0 0 0% 0);
     animation: none;

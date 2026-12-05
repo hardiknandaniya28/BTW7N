@@ -68,11 +68,11 @@ html[data-theme-ready='true'] .canvas-stage {
     color 650ms var(--ease-calm);
 }
 
-/* Continuous two-part scroll track */
+/* Continuous scroll track: Hero -> Belief -> Join Us */
 .canvas-track {
   position: relative;
   width: 100%;
-  height: 235vh;
+  height: 340vh;
 }
 
 .canvas-stage {
@@ -89,15 +89,11 @@ html[data-theme-ready='true'] .canvas-stage {
   overscroll-behavior: contain;
 }
 
-.canvas-stage--pre-reveal .studio-mark {
-  opacity: 0;
-}
-
 .canvas-stage--belief-dark {
   --bg: #050505;
   --ink: #ebebea;
   --ink-secondary: #a8a8a3;
-  --ink-whisper: #7c7c77;
+  --ink-whisper: #8e8e88;
   --hairline: rgba(235, 235, 234, 0.18);
   --hairline-focus: rgba(235, 235, 234, 0.86);
   --focus-ring: rgba(235, 235, 234, 0.5);
@@ -106,12 +102,27 @@ html[data-theme-ready='true'] .canvas-stage {
   color: var(--ink);
 }
 
+/* Top-left persistent header brand target anchor */
+.header-brand-anchor {
+  position: absolute;
+  top: 4.8%;
+  left: clamp(1.25rem, 2.8vw, 2.75rem);
+  z-index: 4;
+  font-size: 0.92rem;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  font-weight: 500;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
 /* Minimal studio index mark */
 .studio-mark {
   position: absolute;
-  top: 5.5%;
-  right: 7.5%;
-  z-index: 5;
+  top: 4.8%;
+  right: clamp(1.25rem, 2.8vw, 2.75rem);
+  z-index: 45;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -187,13 +198,20 @@ html[data-theme-ready='true'] .canvas-stage {
   outline-offset: 4px;
 }
 
-/* Part One — Editorial Belief Page (Masked Line Reveal) */
+/* Part One — Editorial Belief Curtain & Masked Line Reveal */
+.belief-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  background-color: #050505;
+  will-change: transform, opacity;
+}
+
 .belief-editorial {
   position: absolute;
-  top: clamp(4.6rem, 10.5vh, 6.4rem);
+  top: clamp(4.6rem, 11vh, 6.4rem);
   left: clamp(1.25rem, 2.8vw, 2.75rem);
   right: clamp(1.25rem, 2.8vw, 2.75rem);
-  z-index: 2;
   will-change: transform;
 }
 
@@ -713,6 +731,7 @@ html[data-theme-ready='true'] .canvas-stage {
   position: absolute;
   bottom: 4.5%;
   left: 50%;
+  z-index: 45;
   transform: translate3d(-50%, 0, 0);
   border: none;
   background: transparent;
@@ -729,6 +748,11 @@ html[data-theme-ready='true'] .canvas-stage {
     transform 550ms var(--ease-calm);
 }
 
+.canvas-cue--hero {
+  color: rgba(255, 255, 255, 0.7);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+}
+
 .canvas-cue:hover {
   color: var(--ink);
 }
@@ -736,12 +760,18 @@ html[data-theme-ready='true'] .canvas-stage {
 /* Mobile recomposition */
 @media (max-width: 767px) {
   .canvas-track {
-    height: 220vh;
+    height: 310vh;
+  }
+
+  .header-brand-anchor {
+    top: 3.4%;
+    left: 6vw;
+    font-size: 0.86rem;
   }
 
   .studio-mark {
-    top: 3.5%;
-    right: 7%;
+    top: 3.2%;
+    right: 6vw;
   }
 
   .belief-editorial {

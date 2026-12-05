@@ -11,88 +11,76 @@ import { useViewport } from './hooks/useViewport';
 
 export function App() {
   const trackRef = useRef<HTMLDivElement>(null);
+  const headerBrandAnchorRef = useRef<HTMLSpanElement>(null);
+
   const { isMobile, prefersReducedMotion } = useViewport();
   const { activeTheme, isManual, toggleTheme, resetToAuto } = useThemeMode();
   const scrollProgress = useScrollProgress(trackRef, prefersReducedMotion);
   const pointerOffset = usePointerParallax(!isMobile && !prefersReducedMotion);
+
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [cueVisible, setCueVisible] = useState(false);
-  const [introDone, setIntroDone] = useState(false);
-  const [beliefRevealing, setBeliefRevealing] = useState(false);
+  const [heroSettled, setHeroSettled] = useState(false);
 
-  const handleRevealStart = useCallback(() => {
-    setBeliefRevealing(true);
+  const handleIntroSettled = useCallback(() => {
+    setHeroSettled(true);
   }, []);
-
-  const handleIntroComplete = useCallback(() => {
-    setBeliefRevealing(true);
-    setIntroDone(true);
-  }, []);
-
-  // If the visitor scrolls straight into Part 2 while the intro is finishing, clear the overlay smoothly
-  useEffect(() => {
-    if (!introDone && scrollProgress > 0.14) {
-      setBeliefRevealing(true);
-      setIntroDone(true);
-    }
-  }, [introDone, scrollProgress]);
-
-  // Let the initial sparse composition breathe before showing the quiet scroll whisper
-  useEffect(() => {
-    if (!introDone) return;
-    const timer = window.setTimeout(() => setCueVisible(true), 2400);
-    return () => window.clearTimeout(timer);
-  }, [introDone]);
 
   const prevProgressRef = useRef(0);
 
-  // Close the form only when the visitor actively scrolls back up into Introduction
+  // Close the form only when the visitor actively scrolls back up out of Join Us
   useEffect(() => {
     const prev = prevProgressRef.current;
     prevProgressRef.current = scrollProgress;
-    if (isFormOpen && scrollProgress < prev && scrollProgress < 0.55) {
+    if (isFormOpen && scrollProgress < prev && scrollProgress < 0.72) {
       setIsFormOpen(false);
     }
   }, [isFormOpen, scrollProgress]);
 
-  const scrollToPart = (part: 'intro' | 'join') => {
+  const scrollToProgress = (targetProgress: number) => {
     const el = trackRef.current;
     if (!el) return;
-    const top =
-      part === 'intro' ? 0 : el.offsetTop + el.offsetHeight - window.innerHeight;
+    const scrollable = el.offsetHeight - window.innerHeight;
+    const top = el.offsetTop + scrollable * targetProgress;
     window.scrollTo({
       top,
       behavior: prefersReducedMotion ? 'auto' : 'smooth',
     });
   };
 
-  const showIntroCue = cueVisible && scrollProgress < 0.14;
-  const showReturnCue = scrollProgress > 0.86 && !isFormOpen;
-  const phaseLabel = scrollProgress < 0.5 ? '01 / belief' : '02 / open';
-  const isBeliefCanvas = scrollProgress < 0.42;
+  const showHeroCue = heroSettled && scrollProgress < 0.08;
+  const showReturnCue = scrollProgress > 0.88 && !isFormOpen;
+
+  const phaseLabel =
+    scrollProgress < 0.14
+      ? '00 / index'
+      : scrollProgress < 0.68
+        ? '01 / belief'
+        : '02 / open';
+
+  // Keep canvas dark through Hero + Belief, then restore Day/Night theme for Join Us
+  const isDarkHeroOrBelief = scrollProgress < 0.68;
+  const hideHeaderMeta = scrollProgress < 0.12 || (isFormOpen && isMobile);
 
   return (
-    <>
-      {!introDone && (
-        <LoadingIntro
-          prefersReducedMotion={prefersReducedMotion}
-          onRevealStart={handleRevealStart}
-          onComplete={handleIntroComplete}
-        />
-      )}
-      <main className="canvas-track" ref={trackRef}>
+    <main className="canvas-track" ref={trackRef}>
       <div
         className={`canvas-stage ${isFormOpen ? 'canvas-stage--form-open' : ''} ${
-          !beliefRevealing ? 'canvas-stage--pre-reveal' : ''
-        } ${isBeliefCanvas ? 'canvas-stage--belief-dark' : ''}`}
+          isDarkHeroOrBelief ? 'canvas-stage--belief-dark' : ''
+        }`}
       >
-        {/* Minimal environment index — never a navigation bar */}
-        <div
-          className={`studio-mark ${isFormOpen && isMobile ? 'studio-mark--hidden' : ''}`}
+        {/* Top-left layout anchor marking BTW7N's target header position */}
+        <span
+          ref={headerBrandAnchorRef}
+          className="header-brand-anchor"
+          aria-hidden="true"
         >
-          <span className="studio-mark__name" aria-hidden="true">
-            btw7n
-          </span>
+          BTW7N
+        </span>
+
+        {/* Top-right environment phase & theme control */}
+        <div
+          className={`studio-mark ${hideHeaderMeta ? 'studio-mark--hidden' : ''}`}
+        >
           <div className="studio-mark__meta">
             <span className="studio-mark__phase" aria-hidden="true">
               {phaseLabel}
@@ -105,7 +93,7 @@ export function App() {
                 type="button"
                 className="theme-toggle"
                 onClick={toggleTheme}
-                tabIndex={isFormOpen && isMobile ? -1 : 0}
+                tabIndex={hideHeaderMeta ? -1 : 0}
                 aria-label={`switch to ${activeTheme === 'day' ? 'night' : 'day'} mode (currently ${activeTheme}${isManual ? ', manual' : ', automatic'})`}
                 title={
                   isManual
@@ -121,7 +109,7 @@ export function App() {
                   type="button"
                   className="theme-reset"
                   onClick={resetToAuto}
-                  tabIndex={isFormOpen && isMobile ? -1 : 0}
+                  tabIndex={hideHeaderMeta ? -1 : 0}
                   aria-label="return to automatic day and night mode"
                   title="Return to automatic time-based mode"
                 >
@@ -132,13 +120,21 @@ export function App() {
           </div>
         </div>
 
-        {/* Part One — Editorial Belief Page */}
+        {/* Stage 1 & 3 — Opening Homepage Hero + Persistent BTW7N Brand */}
+        <LoadingIntro
+          scrollProgress={scrollProgress}
+          prefersReducedMotion={prefersReducedMotion}
+          headerBrandAnchorRef={headerBrandAnchorRef}
+          hideBrandOnMobileForm={isFormOpen && isMobile}
+          onIntroSettled={handleIntroSettled}
+        />
+
+        {/* Stage 2 & 4 — Scroll-Driven Black Belief Section Reveal */}
         <BeliefSequence
           scrollProgress={scrollProgress}
           pointerOffset={pointerOffset}
           isMobile={isMobile}
           prefersReducedMotion={prefersReducedMotion}
-          isRevealed={beliefRevealing}
         />
 
         {/* Part Two — Join Us: Who can be part of it */}
@@ -163,19 +159,19 @@ export function App() {
           onOpenForm={() => setIsFormOpen(true)}
           onCloseForm={() => setIsFormOpen(false)}
           onEnsureScrolledToJoin={() => {
-            if (scrollProgress < 0.92) {
-              scrollToPart('join');
+            if (scrollProgress < 0.94) {
+              scrollToProgress(1);
             }
           }}
         />
 
-        {/* Subtle continuation cue — never competes with text */}
-        {showIntroCue && (
+        {/* Subtle continuation cue */}
+        {showHeroCue && (
           <button
             type="button"
-            className="canvas-cue"
-            onClick={() => scrollToPart('join')}
-            aria-label="continue to joining"
+            className="canvas-cue canvas-cue--hero"
+            onClick={() => scrollToProgress(0.45)}
+            aria-label="scroll to belief"
           >
             scroll ↓
           </button>
@@ -185,15 +181,14 @@ export function App() {
           <button
             type="button"
             className="canvas-cue"
-            onClick={() => scrollToPart('intro')}
-            aria-label="return to introduction"
+            onClick={() => scrollToProgress(0)}
+            aria-label="return to top"
           >
             ↑
           </button>
         )}
       </div>
     </main>
-    </>
   );
 }
 
