@@ -9,6 +9,8 @@ interface GallerySceneProps {
   isActive: boolean;
   prefersReducedMotion: boolean;
   scrollProgress: number;
+  entranceProgress: number;
+  onReady?: () => void;
 }
 
 /**
@@ -169,22 +171,29 @@ export function GalleryScene({
   isActive,
   prefersReducedMotion,
   scrollProgress,
+  entranceProgress,
+  onReady,
 }: GallerySceneProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const pointerRef = useRef(pointerOffset);
   const scrollRef = useRef(scrollProgress);
+  const entranceRef = useRef(entranceProgress);
   const isActiveRef = useRef(isActive);
+  const onReadyRef = useRef(onReady);
   const startLoopRef = useRef<(() => void) | null>(null);
   const renderFrameRef = useRef<(() => void) | null>(null);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
 
   pointerRef.current = pointerOffset;
   scrollRef.current = scrollProgress;
+  entranceRef.current = entranceProgress;
   isActiveRef.current = isActive;
+  onReadyRef.current = onReady;
 
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
+    let disposed = false;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -195,7 +204,13 @@ export function GalleryScene({
       });
     } catch {
       setWebglUnavailable(true);
-      return;
+      const fallbackRaf = window.requestAnimationFrame(() => {
+        if (!disposed) onReadyRef.current?.();
+      });
+      return () => {
+        disposed = true;
+        window.cancelAnimationFrame(fallbackRaf);
+      };
     }
 
     const getSize = () => ({
@@ -455,17 +470,17 @@ export function GalleryScene({
     };
     window.addEventListener('resize', handleResize);
 
-    // Coordinated scroll-linked overhead-to-corridor camera travel
+    // Camera sweeps overhead -> symmetrical corridor during auto entrance (0 -> 1),
+    // then pushes subtly forward as visitor scrolls into black Belief panel
     let rafId: number | null = null;
     let currentCamX = 0;
     let currentLookX = 0;
 
     const render = () => {
-      const s = scrollRef.current;
-      const introT = prefersReducedMotion ? 1 : smoothstep(0.015, 0.38, s);
+      const introT = prefersReducedMotion ? 1 : smoothstep(0.02, 1, entranceRef.current);
 
       // Subtle scroll push enhances depth as gallery lifts into top bar
-      const scrollPush = prefersReducedMotion ? 0 : smoothstep(0.30, 0.56, s);
+      const scrollPush = prefersReducedMotion ? 0 : smoothstep(0.02, 0.38, scrollRef.current);
 
       const targetCamX = prefersReducedMotion ? 0 : pointerRef.current.x * 0.28;
       const targetLookX = prefersReducedMotion ? 0 : pointerRef.current.x * 0.14;
@@ -486,6 +501,12 @@ export function GalleryScene({
 
     renderFrameRef.current = render;
     render();
+
+    const readyRafId = window.requestAnimationFrame(() => {
+      if (!disposed) {
+        onReadyRef.current?.();
+      }
+    });
 
     const startLoop = () => {
       if (rafId !== null || document.hidden || !isActiveRef.current || prefersReducedMotion) {
@@ -515,8 +536,10 @@ export function GalleryScene({
     document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
+      disposed = true;
       startLoopRef.current = null;
       renderFrameRef.current = null;
+      window.cancelAnimationFrame(readyRafId);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', handleResize);
       document.removeEventListener('visibilitychange', onVisibilityChange);
@@ -537,7 +560,7 @@ export function GalleryScene({
     if (isActive && !prefersReducedMotion && !document.hidden) {
       startLoopRef.current?.();
     }
-  }, [isActive, prefersReducedMotion, scrollProgress]);
+  }, [isActive, prefersReducedMotion, scrollProgress, entranceProgress]);
 
   if (webglUnavailable) {
     return <div className="gallery-fallback" aria-hidden="true" />;

@@ -3,7 +3,7 @@ import { smoothstep } from '../utils/math';
 import './LoadingIntro.css';
 
 interface LoadingIntroProps {
-  scrollProgress: number;
+  transitionProgress: number;
   prefersReducedMotion: boolean;
   headerBrandAnchorRef: RefObject<HTMLSpanElement | null>;
   hideBrandOnMobileForm?: boolean;
@@ -96,7 +96,7 @@ interface BrandDelta {
 }
 
 export function LoadingIntro({
-  scrollProgress,
+  transitionProgress,
   prefersReducedMotion,
   headerBrandAnchorRef,
   hideBrandOnMobileForm = false,
@@ -208,13 +208,21 @@ export function LoadingIntro({
     };
   }, [prefersReducedMotion, onIntroSettled]);
 
-  // Scroll-linked progression: 0 -> 1 on one coordinated timeline into Belief Gallery
-  const heroTransitionT = smoothstep(0.015, 0.34, scrollProgress);
-  const heroFadeT = smoothstep(0.06, 0.34, scrollProgress);
+  // Automatic/unified progression: 0 = Intro screen on load, 0->1 = exit into Belief
+  const heroTransitionT = prefersReducedMotion
+    ? transitionProgress >= 1
+      ? 1
+      : 0
+    : smoothstep(0, 0.95, transitionProgress);
+  const heroFadeT = prefersReducedMotion
+    ? transitionProgress >= 1
+      ? 1
+      : 0
+    : smoothstep(0.08, 0.96, transitionProgress);
 
-  const isScrollingHero = scrollProgress > 0.012;
-  const activeBrandText = isScrollingHero || introFinished ? 'BTW7N' : brandText;
-  const activeBrandExpanded = isScrollingHero || introFinished ? false : brandExpanded;
+  const isTransitioning = transitionProgress > 0.005;
+  const activeBrandText = isTransitioning || introFinished ? 'BTW7N' : brandText;
+  const activeBrandExpanded = isTransitioning || introFinished ? false : brandExpanded;
 
   const brandX = delta.dx * heroTransitionT;
   const brandY = delta.dy * heroTransitionT;
@@ -224,7 +232,7 @@ export function LoadingIntro({
   const heroLayerStyle: CSSProperties = {
     transform: prefersReducedMotion
       ? 'none'
-      : `translate3d(0, ${(-heroTransitionT * 46).toFixed(2)}vh, 0)`,
+      : `translate3d(0, ${(-heroTransitionT * 38).toFixed(2)}vh, 0)`,
     opacity: 1 - heroFadeT,
     visibility: heroFadeT >= 0.995 ? 'hidden' : 'visible',
   };
@@ -299,7 +307,7 @@ export function LoadingIntro({
         <p
           ref={brandRef}
           className={`btw7n-loader__brand ${
-            brandVisible || isScrollingHero ? 'btw7n-loader__brand--visible' : ''
+            brandVisible || isTransitioning ? 'btw7n-loader__brand--visible' : ''
           } ${activeBrandExpanded ? 'btw7n-loader__brand--expanded' : ''} ${
             hideBrandOnMobileForm ? 'btw7n-loader__brand--hidden-mobile' : ''
           }`}

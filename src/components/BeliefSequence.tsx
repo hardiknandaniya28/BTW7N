@@ -5,8 +5,10 @@ import { GalleryScene } from './GalleryScene';
 
 interface BeliefSequenceProps {
   scrollProgress: number;
+  transitionProgress: number;
   pointerOffset: PointerOffset;
   prefersReducedMotion: boolean;
+  onGalleryReady: () => void;
 }
 
 const HEADLINE_TEXT =
@@ -17,35 +19,42 @@ const DEFINITION_TEXT =
 
 export function BeliefSequence({
   scrollProgress,
+  transitionProgress,
   pointerOffset,
   prefersReducedMotion,
+  onGalleryReady,
 }: BeliefSequenceProps) {
-  // Overlapping coordinated entrance (0.01 -> 0.26) as Homepage exits (0.015 -> 0.34)
-  const beliefEnterT = smoothstep(0.01, 0.26, scrollProgress);
-  // Gallery upper shift (0.30 -> 0.56): begins smoothly as gallery settles, lifting into top strip
-  const galleryShiftT = smoothstep(0.30, 0.56, scrollProgress);
+  // Progressive reveal synchronized with automatic intro exit (0 -> 1)
+  const beliefEnterT = prefersReducedMotion
+    ? transitionProgress >= 1
+      ? 1
+      : 0
+    : smoothstep(0.04, 0.92, transitionProgress);
+
+  // Gallery upper shift (0.04 -> 0.40): leaves upper gallery strip at top while black Belief rises
+  const galleryShiftT = smoothstep(0.04, 0.40, scrollProgress);
   // Final dissolve into Part Two (Join Us)
-  const exitToJoinT = smoothstep(0.74, 0.83, scrollProgress);
+  const exitToJoinT = smoothstep(0.60, 0.70, scrollProgress);
 
   const sectionOpacity = beliefEnterT * (1 - exitToJoinT);
-  const isVisible = sectionOpacity > 0.002;
+  const isRevealingOrVisible = transitionProgress > 0.005 && exitToJoinT < 0.99;
 
-  // Gallery subtly arrives forward & upward (0.01 -> 0.26), then lifts cleanly (-76%)
+  // Gallery subtly arrives forward & upward during auto transition, then lifts cleanly (-76%)
   const galleryYPercent = prefersReducedMotion
     ? 0
-    : (1 - beliefEnterT) * 5 - galleryShiftT * 76;
-  const galleryScale = prefersReducedMotion ? 1 : 0.965 + 0.035 * beliefEnterT;
+    : (1 - beliefEnterT) * 4 - galleryShiftT * 76;
+  const galleryScale = prefersReducedMotion ? 1 : 0.97 + 0.03 * beliefEnterT;
 
-  // Black Belief section rises cleanly from bottom (0.30 -> 0.56)
+  // Black Belief section rises cleanly from bottom (0.04 -> 0.40)
   const curtainYPercent = prefersReducedMotion ? 0 : (1 - galleryShiftT) * 100;
 
-  // Distorted character assembly begins during gallery-to-panel transition (0.34 -> 0.60)
+  // Distorted character assembly scrubs continuously with scroll (0.10 -> 0.44)
   // and cleanly reverses when scrolling backwards
-  const assemblyProgress = smoothstep(0.34, 0.60, scrollProgress);
-  // Label & supporting definition appear after main headline starts settling (0.48 -> 0.66)
-  const labelAndSummaryT = smoothstep(0.48, 0.66, scrollProgress);
+  const assemblyProgress = smoothstep(0.10, 0.44, scrollProgress);
+  // Label & supporting definition appear after main headline begins settling
+  const labelAndSummaryT = smoothstep(0.28, 0.48, scrollProgress);
 
-  const galleryActive = isVisible && exitToJoinT < 0.97 && galleryShiftT < 0.995;
+  const galleryActive = transitionProgress > 0.005 && exitToJoinT < 0.96 && galleryShiftT < 0.99;
   const beliefActive = galleryShiftT > 0.02 && exitToJoinT < 0.95;
 
   return (
@@ -54,10 +63,11 @@ export function BeliefSequence({
       className="belief-gallery-experience"
       style={{
         opacity: sectionOpacity,
-        pointerEvents: isVisible && exitToJoinT < 0.95 ? 'auto' : 'none',
-        visibility: isVisible ? 'visible' : 'hidden',
+        pointerEvents: isRevealingOrVisible && exitToJoinT < 0.95 ? 'auto' : 'none',
+        // Keep visible while transitionProgress === 0 so WebGL preloads cleanly behind solid #000 hero
+        visibility: exitToJoinT >= 0.99 ? 'hidden' : 'visible',
       }}
-      aria-hidden={!isVisible || exitToJoinT >= 0.95}
+      aria-hidden={!isRevealingOrVisible || exitToJoinT >= 0.95}
     >
       {/* Upper 3D Architectural Gallery Corridor */}
       <div
@@ -71,6 +81,8 @@ export function BeliefSequence({
           isActive={galleryActive}
           prefersReducedMotion={prefersReducedMotion}
           scrollProgress={scrollProgress}
+          entranceProgress={transitionProgress}
+          onReady={onGalleryReady}
         />
       </div>
 

@@ -64,8 +64,8 @@ export const JOIN_ECHO_NODES: SpatialNodeConfig[] = [
       maxWidth: '74vw',
     },
     scrollRange: {
-      enterStart: 0.78,
-      enterEnd: 0.94,
+      enterStart: 0.66,
+      enterEnd: 0.92,
       exitStart: 1,
       exitEnd: 1,
       scrollDrift: { x: -18, y: 24 },
@@ -112,8 +112,8 @@ export const JOIN_ECHO_NODES: SpatialNodeConfig[] = [
       maxWidth: '72vw',
     },
     scrollRange: {
-      enterStart: 0.80,
-      enterEnd: 0.96,
+      enterStart: 0.7,
+      enterEnd: 0.94,
       exitStart: 1,
       exitEnd: 1,
       scrollDrift: { x: -20, y: 30 },
@@ -154,8 +154,8 @@ export const JOIN_ECHO_NODES: SpatialNodeConfig[] = [
       maxWidth: '64vw',
     },
     scrollRange: {
-      enterStart: 0.82,
-      enterEnd: 0.97,
+      enterStart: 0.72,
+      enterEnd: 0.96,
       exitStart: 1,
       exitEnd: 1,
       scrollDrift: { x: 16, y: 26 },
