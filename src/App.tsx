@@ -207,7 +207,7 @@ export function App() {
   useEffect(() => {
     const prev = prevProgressRef.current;
     prevProgressRef.current = scrollProgress;
-    if (isFormOpen && scrollProgress < prev && scrollProgress < 0.78) {
+    if (isFormOpen && scrollProgress < prev && scrollProgress < 0.84) {
       setIsFormOpen(false);
     }
   }, [isFormOpen, scrollProgress]);
@@ -234,12 +234,12 @@ export function App() {
 
   const isWallOverlayActive = portalDestination !== null;
   const showGalleryCue = introComplete && scrollProgress < 0.08 && !isWallOverlayActive;
-  const showReturnCue = scrollProgress > 0.9 && !isFormOpen && !isWallOverlayActive;
+  const showReturnCue = scrollProgress > 0.92 && !isFormOpen && !isWallOverlayActive;
 
   const phaseLabel =
     effectiveTransition < 0.5
       ? '00 / index'
-      : scrollProgress < 0.78
+      : scrollProgress < 0.85
         ? '01 / belief'
         : '02 / open';
 

@@ -46,11 +46,11 @@ body {
   color: var(--ink);
 }
 
-/* Continuous scroll track: Belief Gallery Camera Descent -> Black Belief -> Join Us */
+/* Continuous scroll track: Gallery Descent -> Belief + Studio + Spaces -> Join Us */
 .canvas-track {
   position: relative;
   width: 100%;
-  height: 420vh;
+  height: 640vh;
 }
 
 .canvas-stage {
@@ -164,11 +164,19 @@ body {
   inset: 0;
   z-index: 2;
   background-color: #0a0a0b;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
+  overflow: hidden;
   padding: clamp(5.2rem, 12vh, 7.5rem) clamp(1.25rem, 3.2vw, 3.25rem) 4rem;
   will-change: transform, opacity;
+}
+
+.belief-editorial-flow {
+  width: 100%;
+  max-width: 84rem;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5.5rem, 13vh, 9.5rem);
+  padding-bottom: clamp(4rem, 9vh, 7rem);
+  will-change: transform;
 }
 
 .belief-panel-inner {
@@ -246,6 +254,150 @@ body {
   font-weight: 400;
   color: #c8c8c6;
   will-change: transform, opacity;
+}
+
+/* Distinct Belief Ecosystem Divisions: BTW7N STUDIO & BTW7N SPACES */
+.belief-division {
+  padding-top: clamp(2.8rem, 6.5vh, 4.8rem);
+  border-top: 1px solid rgba(241, 241, 237, 0.14);
+}
+
+.belief-division--studio {
+  border-top-color: rgba(214, 210, 201, 0.22);
+}
+
+.belief-division--spaces {
+  border-top-color: rgba(196, 206, 224, 0.22);
+  padding-bottom: clamp(1.5rem, 4vh, 3rem);
+}
+
+.belief-division__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+
+.belief-division__grid--spaces {
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+}
+
+.belief-division__index {
+  margin: 0 0 0.85rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8e8e93;
+  will-change: transform, opacity;
+}
+
+.belief-division__mask {
+  overflow: hidden;
+}
+
+.belief-division__heading {
+  margin: 0;
+  font-size: clamp(2.35rem, 5.4vw, 4.85rem);
+  line-height: 0.96;
+  letter-spacing: -0.036em;
+  font-weight: 600;
+  text-transform: uppercase;
+  will-change: transform, opacity;
+}
+
+.belief-division__heading--studio {
+  color: #f2efe8;
+}
+
+.belief-division__heading--spaces {
+  color: #f4f6fa;
+}
+
+.belief-division__statement {
+  margin: clamp(1.15rem, 2.6vh, 1.85rem) 0 0;
+  font-size: clamp(1.14rem, 1.72vw, 1.56rem);
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  color: #e6e5e0;
+  max-width: 38ch;
+  will-change: transform, opacity;
+}
+
+.belief-division__body {
+  margin: clamp(0.95rem, 2vh, 1.4rem) 0 0;
+  font-size: clamp(0.92rem, 1.1vw, 1.06rem);
+  line-height: 1.56;
+  color: #a8a8a4;
+  max-width: 52ch;
+  will-change: transform, opacity;
+}
+
+.belief-division__disciplines {
+  margin: clamp(1.3rem, 2.8vh, 1.9rem) 0 0;
+  padding: 1.1rem 0 0;
+  border-top: 1px solid rgba(241, 241, 237, 0.1);
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.4rem;
+  will-change: transform, opacity;
+}
+
+.belief-division__discipline {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(241, 241, 237, 0.62);
+}
+
+.belief-division__mantra {
+  margin: clamp(1.4rem, 3.2vh, 2.2rem) 0 0;
+  font-size: clamp(1rem, 1.45vw, 1.32rem);
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  text-transform: uppercase;
+  will-change: transform, opacity;
+}
+
+.belief-division__mantra--studio {
+  color: #e6dfd2;
+}
+
+.belief-division__mantra--spaces {
+  color: #dce4f2;
+}
+
+.belief-division__visuals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  will-change: transform, opacity;
+}
+
+.belief-division__figure {
+  margin: 0;
+  overflow: hidden;
+  background-color: #131316;
+}
+
+.belief-division__figure--secondary {
+  width: 78%;
+  margin-left: auto;
+}
+
+.belief-division__visuals--spaces .belief-division__figure--secondary {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+.belief-division__img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  will-change: transform;
 }
 
 /* Spatial text nodes */
@@ -732,10 +884,25 @@ body {
   color: var(--ink);
 }
 
+@media (max-width: 960px) {
+  .belief-division__grid,
+  .belief-division__grid--spaces {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .belief-division__visuals--spaces {
+    order: 2;
+  }
+
+  .belief-division__figure--secondary {
+    width: 100%;
+  }
+}
+
 /* Mobile recomposition */
 @media (max-width: 767px) {
   .canvas-track {
-    height: 380vh;
+    height: 620vh;
   }
 
   .header-brand-anchor {
@@ -763,6 +930,35 @@ body {
     margin-top: 1.15rem;
     font-size: 0.9rem;
     line-height: 1.46;
+  }
+
+  .belief-editorial-flow {
+    gap: 3.6rem;
+    padding-bottom: 3rem;
+  }
+
+  .belief-division {
+    padding-top: 2rem;
+  }
+
+  .belief-division__heading {
+    font-size: clamp(1.85rem, 8.6vw, 2.8rem);
+  }
+
+  .belief-division__statement {
+    font-size: 1.04rem;
+  }
+
+  .belief-division__body {
+    font-size: 0.9rem;
+  }
+
+  .belief-division__disciplines {
+    gap: 0.45rem 0.9rem;
+  }
+
+  .belief-division__discipline {
+    font-size: 0.7rem;
   }
 
   .node-size--focal {
