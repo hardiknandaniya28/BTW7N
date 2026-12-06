@@ -9,117 +9,72 @@ interface GallerySceneProps {
   isActive: boolean;
   prefersReducedMotion: boolean;
   scrollProgress: number;
-  entranceProgress: number;
   onReady?: () => void;
 }
 
 /**
- * Generates a high-resolution procedural botanical pink rose painting
- * on a soft studio gallery canvas, matching the framed artwork at the corridor end.
+ * Generates the gallery's centered framed display texture featuring
+ * the bold BTW7N studio wordmark integrated onto a softly lit physical screen.
  */
-function createPinkRoseTexture(): THREE.CanvasTexture {
+function createScreenBrandTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 640;
+  canvas.width = 1280;
+  canvas.height = 720;
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    // Soft off-white / light grey gallery studio background
-    const bgGrad = ctx.createRadialGradient(512, 300, 40, 512, 320, 580);
-    bgGrad.addColorStop(0, '#e6e5e3');
-    bgGrad.addColorStop(0.65, '#dad9d7');
-    bgGrad.addColorStop(1, '#c4c3c1');
+    // Matte studio screen surface with subtle warm-grey architectural falloff
+    const bgGrad = ctx.createRadialGradient(640, 340, 60, 640, 360, 740);
+    bgGrad.addColorStop(0, '#efeeeb');
+    bgGrad.addColorStop(0.65, '#dcdbd7');
+    bgGrad.addColorStop(1, '#c5c4c0');
     ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, 1024, 640);
+    ctx.fillRect(0, 0, 1280, 720);
 
-    // Subtle stem & dark foliage descending cleanly
-    ctx.save();
-    ctx.strokeStyle = '#263326';
-    ctx.lineWidth = 11;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(510, 355);
-    ctx.quadraticCurveTo(504, 490, 516, 640);
-    ctx.stroke();
-
-    // Soft muted leaves
-    ctx.fillStyle = 'rgba(42, 56, 40, 0.72)';
-    ctx.beginPath();
-    ctx.ellipse(455, 480, 56, 22, -0.45, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(566, 520, 52, 20, 0.42, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // Layered concentric rose petals from outer pale blush to deep crimson core
-    const cx = 512;
-    const cy = 285;
-    const rings = [
-      { count: 9, radiusX: 118, radiusY: 84, dist: 92, colorA: '#e79ab3', colorB: '#c8537b' },
-      { count: 8, radiusX: 96, radiusY: 72, dist: 64, colorA: '#de7194', colorB: '#b12f5c' },
-      { count: 7, radiusX: 74, radiusY: 56, dist: 42, colorA: '#cf4874', colorB: '#8e1940' },
-      { count: 6, radiusX: 50, radiusY: 40, dist: 22, colorA: '#b82956', colorB: '#6c0d2c' },
-      { count: 5, radiusX: 28, radiusY: 22, dist: 8, colorA: '#8f133b', colorB: '#47061b' },
-    ];
-
-    rings.forEach((ring, rIdx) => {
-      for (let i = 0; i < ring.count; i++) {
-        const angle =
-          (i / ring.count) * Math.PI * 2 + rIdx * 0.45 + Math.sin(i * 2.1 + rIdx) * 0.14;
-        const px = cx + Math.cos(angle) * ring.dist;
-        const py = cy + Math.sin(angle) * ring.dist * 0.78;
-
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate(angle + Math.PI * 0.5);
-
-        const grad = ctx.createRadialGradient(0, -ring.radiusY * 0.25, 6, 0, 0, ring.radiusX);
-        grad.addColorStop(0, ring.colorA);
-        grad.addColorStop(0.7, ring.colorB);
-        grad.addColorStop(1, 'rgba(92, 10, 38, 0.85)');
-
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.moveTo(0, ring.radiusY * 0.45);
-        ctx.bezierCurveTo(
-          -ring.radiusX,
-          ring.radiusY * 0.2,
-          -ring.radiusX * 0.9,
-          -ring.radiusY,
-          0,
-          -ring.radiusY * 0.85,
-        );
-        ctx.bezierCurveTo(
-          ring.radiusX * 0.9,
-          -ring.radiusY,
-          ring.radiusX,
-          ring.radiusY * 0.2,
-          0,
-          ring.radiusY * 0.45,
-        );
-        ctx.closePath();
-        ctx.fill();
-
-        // Delicate bright rim on outer petal edge
-        ctx.strokeStyle = 'rgba(255, 224, 234, 0.28)';
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
-        ctx.restore();
-      }
-    });
-
-    // Subtle soft studio vignette around artwork edge
-    const vig = ctx.createRadialGradient(512, 320, 180, 512, 320, 620);
+    // Subtle soft screen vignette near frame inner recess
+    const vig = ctx.createRadialGradient(640, 360, 260, 640, 360, 760);
     vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(1, 'rgba(0,0,0,0.22)');
+    vig.addColorStop(1, 'rgba(0,0,0,0.16)');
     ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, 1024, 640);
+    ctx.fillRect(0, 0, 1280, 720);
+
+    // Centered bold BTW7N mark rendered directly onto the screen surface
+    ctx.fillStyle = '#121214';
+    ctx.font = '600 132px "Inter", "Helvetica Neue", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('BTW7N', 640, 362);
   }
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
+  return texture;
+}
+
+/**
+ * Generates a smooth vertical wall-wash texture fading from dark ceiling shadow
+ * at the top down to diffused illuminated architectural plaster toward the floor.
+ */
+function createWallWashTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+    const grad = ctx.createLinearGradient(0, 0, 0, 512);
+    grad.addColorStop(0, '#09090b');
+    grad.addColorStop(0.24, '#1b1b1f');
+    grad.addColorStop(0.52, '#646569');
+    grad.addColorStop(0.84, '#b8b9bd');
+    grad.addColorStop(1, '#cecfd2');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 256, 512);
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
 }
 
@@ -158,10 +113,10 @@ function createFloorTileTexture(): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  const texture = new THREE.CanvasTexture(canvas);
+    const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(3, 8);
+  texture.repeat.set(4, 11);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
 }
@@ -171,13 +126,11 @@ export function GalleryScene({
   isActive,
   prefersReducedMotion,
   scrollProgress,
-  entranceProgress,
   onReady,
 }: GallerySceneProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const pointerRef = useRef(pointerOffset);
   const scrollRef = useRef(scrollProgress);
-  const entranceRef = useRef(entranceProgress);
   const isActiveRef = useRef(isActive);
   const onReadyRef = useRef(onReady);
   const startLoopRef = useRef<(() => void) | null>(null);
@@ -186,7 +139,6 @@ export function GalleryScene({
 
   pointerRef.current = pointerOffset;
   scrollRef.current = scrollProgress;
-  entranceRef.current = entranceProgress;
   isActiveRef.current = isActive;
   onReadyRef.current = onReady;
 
@@ -229,9 +181,9 @@ export function GalleryScene({
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#060607');
-    scene.fog = new THREE.Fog('#060607', 11, 24);
+    scene.fog = new THREE.Fog('#060607', 14, 29);
 
-    const camera = new THREE.PerspectiveCamera(46, initW / initH, 0.1, 45);
+    const camera = new THREE.PerspectiveCamera(48, initW / initH, 0.1, 48);
 
     const disposables: Array<{ dispose: () => void }> = [];
     const track = <T extends { dispose: () => void }>(item: T): T => {
@@ -241,17 +193,17 @@ export function GalleryScene({
 
     // --- Architectural Gallery Corridor ---
     const corridorWidth = 8.4;
-    const corridorHeight = 5.5;
-    const corridorDepth = 22;
-    const centerZ = -5;
+    const corridorHeight = 7.6;
+    const corridorDepth = 26;
+    const centerZ = -4;
 
-    // 1. Reflective Dark Stone Floor
+    // 1. Reflective Dark Stone Tile Floor
     const reflectorGeo = track(new THREE.PlaneGeometry(corridorWidth, corridorDepth));
     const reflector = new Reflector(reflectorGeo, {
       clipBias: 0.003,
       textureWidth: Math.min(initW, 1024),
       textureHeight: Math.min(initH, 1024),
-      color: 0x3a3a3d,
+      color: 0x2a2a2d,
     });
     reflector.rotation.x = -Math.PI / 2;
     reflector.position.set(0, 0, centerZ);
@@ -263,9 +215,9 @@ export function GalleryScene({
       new THREE.MeshStandardMaterial({
         map: tileTexture,
         transparent: true,
-        opacity: 0.78,
-        roughness: 0.36,
-        metalness: 0.18,
+        opacity: 0.86,
+        roughness: 0.42,
+        metalness: 0.14,
       }),
     );
     const floorOverlay = new THREE.Mesh(floorOverlayGeo, floorOverlayMat);
@@ -275,8 +227,8 @@ export function GalleryScene({
     scene.add(floorOverlay);
 
     // 2. Crisp glowing white floor perimeter strips
-    const stripGeo = track(new THREE.BoxGeometry(0.032, 0.015, corridorDepth));
-    const stripMat = track(new THREE.MeshBasicMaterial({ color: 0xf4f4f2 }));
+    const stripGeo = track(new THREE.BoxGeometry(0.032, 0.016, corridorDepth));
+    const stripMat = track(new THREE.MeshBasicMaterial({ color: 0xf5f5f3 }));
     const leftStrip = new THREE.Mesh(stripGeo, stripMat);
     leftStrip.position.set(-corridorWidth / 2 + 0.04, 0.012, centerZ);
     scene.add(leftStrip);
@@ -285,12 +237,14 @@ export function GalleryScene({
     rightStrip.position.set(corridorWidth / 2 - 0.04, 0.012, centerZ);
     scene.add(rightStrip);
 
-    // 3. Illuminated White Gallery Side Walls & Dark Ceiling / Back Wall
+    // 3. Smooth Linear-Washed White Gallery Side Walls & Dark Ceiling / Back Wall
+    const wallWashTexture = track(createWallWashTexture());
     const wallGeo = track(new THREE.PlaneGeometry(corridorDepth, corridorHeight));
     const wallMat = track(
       new THREE.MeshStandardMaterial({
-        color: 0xd0d0ce,
-        roughness: 0.9,
+        map: wallWashTexture,
+        color: 0xd8d8d6,
+        roughness: 0.92,
         metalness: 0.02,
       }),
     );
@@ -310,8 +264,8 @@ export function GalleryScene({
     const ceilingGeo = track(new THREE.PlaneGeometry(corridorWidth, corridorDepth));
     const darkMat = track(
       new THREE.MeshStandardMaterial({
-        color: 0x070708,
-        roughness: 0.95,
+        color: 0x060608,
+        roughness: 0.96,
       }),
     );
     const ceiling = new THREE.Mesh(ceilingGeo, darkMat);
@@ -324,11 +278,11 @@ export function GalleryScene({
     backWall.position.set(0, corridorHeight / 2, -15.2);
     scene.add(backWall);
 
-    // 4. Framed Pink Rose Artwork at the Far End
+    // 4. Framed Screen at Far End with Centered BTW7N Surface Display
     const frameGroup = new THREE.Group();
-    frameGroup.position.set(0, 1.85, -13.95);
+    frameGroup.position.set(0, 1.92, -13.95);
 
-    const frameOuterGeo = track(new THREE.BoxGeometry(5.65, 3.45, 0.2));
+    const frameOuterGeo = track(new THREE.BoxGeometry(5.65, 3.45, 0.22));
     const frameOuterMat = track(
       new THREE.MeshStandardMaterial({
         color: 0xe6e6e4,
@@ -339,91 +293,164 @@ export function GalleryScene({
     const frameOuter = new THREE.Mesh(frameOuterGeo, frameOuterMat);
     frameGroup.add(frameOuter);
 
-    const roseTexture = track(createPinkRoseTexture());
-    const artGeo = track(new THREE.PlaneGeometry(5.22, 3.04));
-    const artMat = track(
+    const screenTexture = track(createScreenBrandTexture());
+    const screenGeo = track(new THREE.PlaneGeometry(5.22, 3.04));
+    const screenMat = track(
       new THREE.MeshStandardMaterial({
-        map: roseTexture,
-        roughness: 0.65,
+        map: screenTexture,
+        roughness: 0.58,
         emissive: new THREE.Color('#ffffff'),
-        emissiveMap: roseTexture,
-        emissiveIntensity: 0.34,
+        emissiveMap: screenTexture,
+        emissiveIntensity: 0.36,
       }),
     );
-    const artPlane = new THREE.Mesh(artGeo, artMat);
-    artPlane.position.z = 0.105;
-    frameGroup.add(artPlane);
+    const screenPlane = new THREE.Mesh(screenGeo, screenMat);
+    screenPlane.position.z = 0.115;
+    frameGroup.add(screenPlane);
     scene.add(frameGroup);
 
-    // 5. Suspended Vertical Black Rig & Ceiling Projector
+    // 5. Suspended Mechanical Crossbar, Long Drop Rod & Projector Body (z = -4.8)
+    const rigZ = -4.8;
+    const crossbarY = 5.45;
     const rigGroup = new THREE.Group();
     const blackMetalMat = track(
       new THREE.MeshStandardMaterial({
-        color: 0x101012,
-        roughness: 0.42,
-        metalness: 0.35,
+        color: 0x16161a,
+        roughness: 0.38,
+        metalness: 0.52,
+      }),
+    );
+    const darkHardwareMat = track(
+      new THREE.MeshStandardMaterial({
+        color: 0x26262b,
+        roughness: 0.35,
+        metalness: 0.65,
       }),
     );
 
-    const crossbarGeo = track(new THREE.BoxGeometry(corridorWidth, 0.05, 0.05));
+    // Wall-to-wall structural crossbar rail & wall mounting plates
+    const crossbarGeo = track(new THREE.BoxGeometry(corridorWidth, 0.056, 0.056));
     const crossbar = new THREE.Mesh(crossbarGeo, blackMetalMat);
-    crossbar.position.set(0, 4.72, -4.3);
+    crossbar.position.set(0, crossbarY, rigZ);
     rigGroup.add(crossbar);
 
-    const rodGeo = track(new THREE.CylinderGeometry(0.024, 0.024, 1.32, 12));
+    const wallBracketGeo = track(new THREE.BoxGeometry(0.08, 0.22, 0.22));
+    for (const side of [-1, 1]) {
+      const bracket = new THREE.Mesh(wallBracketGeo, darkHardwareMat);
+      bracket.position.set(side * (corridorWidth / 2 - 0.04), crossbarY, rigZ);
+      rigGroup.add(bracket);
+    }
+
+    // Twin ceiling hanger stanchions tying crossbar to dark ceiling
+    const hangerHeight = corridorHeight - crossbarY;
+    const hangerGeo = track(new THREE.CylinderGeometry(0.018, 0.018, hangerHeight, 10));
+    for (const hx of [-2.4, 2.4]) {
+      const hanger = new THREE.Mesh(hangerGeo, blackMetalMat);
+      hanger.position.set(hx, crossbarY + hangerHeight / 2, rigZ);
+      rigGroup.add(hanger);
+    }
+
+    // Central saddle clamp collar around the crossbar
+    const clampGeo = track(new THREE.BoxGeometry(0.15, 0.11, 0.15));
+    const clamp = new THREE.Mesh(clampGeo, darkHardwareMat);
+    clamp.position.set(0, crossbarY, rigZ);
+    rigGroup.add(clamp);
+
+    // Long slender suspension rod descending cleanly to projector gimbal
+    const rodLength = 2.34;
+    const rodGeo = track(new THREE.CylinderGeometry(0.026, 0.026, rodLength, 16));
     const rod = new THREE.Mesh(rodGeo, blackMetalMat);
-    rod.position.set(0, 4.06, -4.3);
+    rod.position.set(0, crossbarY - rodLength / 2, rigZ);
     rigGroup.add(rod);
 
-    const projGeo = track(new THREE.BoxGeometry(0.38, 0.16, 0.46));
+    // Lower collar flange & U-shaped yoke bracket cradling projector chassis
+    const lowerFlangeGeo = track(new THREE.CylinderGeometry(0.055, 0.055, 0.06, 16));
+    const lowerFlange = new THREE.Mesh(lowerFlangeGeo, darkHardwareMat);
+    lowerFlange.position.set(0, 3.1, rigZ);
+    rigGroup.add(lowerFlange);
+
+    const yokeBridgeGeo = track(new THREE.BoxGeometry(0.46, 0.036, 0.08));
+    const yokeBridge = new THREE.Mesh(yokeBridgeGeo, darkHardwareMat);
+    yokeBridge.position.set(0, 3.06, rigZ);
+    rigGroup.add(yokeBridge);
+
+    const yokeArmGeo = track(new THREE.BoxGeometry(0.032, 0.22, 0.07));
+    for (const side of [-1, 1]) {
+      const yokeArm = new THREE.Mesh(yokeArmGeo, darkHardwareMat);
+      yokeArm.position.set(side * 0.214, 2.96, rigZ);
+      rigGroup.add(yokeArm);
+    }
+
+    // Projector body, front optical bezel, barrel lens & rear vent louver
+    const projGeo = track(new THREE.BoxGeometry(0.4, 0.16, 0.5));
     const projector = new THREE.Mesh(projGeo, blackMetalMat);
-    projector.position.set(0, 3.36, -4.3);
+    projector.position.set(0, 2.86, rigZ);
     rigGroup.add(projector);
 
-    const lensGeo = track(new THREE.BoxGeometry(0.14, 0.03, 0.04));
-    const lensMat = track(new THREE.MeshBasicMaterial({ color: 0xb85442 }));
-    const lens = new THREE.Mesh(lensGeo, lensMat);
-    lens.position.set(0, 3.32, -4.54);
-    rigGroup.add(lens);
+    const frontBezelGeo = track(new THREE.BoxGeometry(0.36, 0.12, 0.03));
+    const frontBezel = new THREE.Mesh(frontBezelGeo, darkHardwareMat);
+    frontBezel.position.set(0, 2.86, rigZ - 0.255);
+    rigGroup.add(frontBezel);
+
+    const barrelGeo = track(new THREE.CylinderGeometry(0.054, 0.062, 0.07, 20));
+    const barrel = new THREE.Mesh(barrelGeo, darkHardwareMat);
+    barrel.rotation.x = Math.PI / 2;
+    barrel.position.set(0, 2.86, rigZ - 0.29);
+    rigGroup.add(barrel);
+
+    const opticGlassGeo = track(new THREE.CircleGeometry(0.042, 18));
+    const opticGlassMat = track(
+      new THREE.MeshBasicMaterial({ color: 0x263142 }),
+    );
+    const opticGlass = new THREE.Mesh(opticGlassGeo, opticGlassMat);
+    opticGlass.rotation.y = Math.PI;
+    opticGlass.position.set(0, 2.86, rigZ - 0.326);
+    rigGroup.add(opticGlass);
+
+    const indicatorGeo = track(new THREE.BoxGeometry(0.032, 0.014, 0.014));
+    const indicatorMat = track(new THREE.MeshBasicMaterial({ color: 0xb85442 }));
+    const indicator = new THREE.Mesh(indicatorGeo, indicatorMat);
+    indicator.position.set(0.11, 2.81, rigZ + 0.255);
+    rigGroup.add(indicator);
     scene.add(rigGroup);
 
-    // 6. Six Small Cylindrical Floor Stools
-    const stoolGeo = track(new THREE.CylinderGeometry(0.3, 0.3, 0.48, 28));
+    // 6. Six Concrete Cylindrical Floor Stools
+    const stoolGeo = track(new THREE.CylinderGeometry(0.34, 0.34, 0.46, 28));
     const stoolSideMat = track(
       new THREE.MeshStandardMaterial({
-        color: 0x454549,
+        color: 0x5c5d61,
         roughness: 0.85,
         metalness: 0.05,
       }),
     );
     const stoolTopMat = track(
       new THREE.MeshStandardMaterial({
-        color: 0x8d8d91,
+        color: 0x9e9fa3,
         roughness: 0.72,
         metalness: 0.05,
       }),
     );
-    const shadowGeo = track(new THREE.CircleGeometry(0.42, 24));
+    const shadowGeo = track(new THREE.CircleGeometry(0.46, 24));
     const shadowMat = track(
       new THREE.MeshBasicMaterial({
         color: 0x030304,
         transparent: true,
-        opacity: 0.55,
+        opacity: 0.58,
       }),
     );
 
     const stoolCoords: Array<[number, number]> = [
-      [-1.72, -4.5],
-      [-2.38, -7.2],
-      [-1.32, -9.8],
-      [1.76, -4.9],
-      [1.18, -7.6],
-      [1.92, -8.1],
+      [-2.05, -6.9],
+      [1.12, -6.95],
+      [1.88, -6.85],
+      [-0.58, -4.15],
+      [-1.45, -10.1],
+      [1.75, -10.3],
     ];
 
     for (const [sx, sz] of stoolCoords) {
       const stool = new THREE.Mesh(stoolGeo, [stoolSideMat, stoolTopMat, stoolSideMat]);
-      stool.position.set(sx, 0.24, sz);
+      stool.position.set(sx, 0.23, sz);
       stool.castShadow = true;
       stool.receiveShadow = true;
       scene.add(stool);
@@ -434,30 +461,28 @@ export function GalleryScene({
       scene.add(contact);
     }
 
-    // --- Gallery Lighting ---
-    const ambient = new THREE.AmbientLight(0xffffff, 0.16);
+    // --- Gallery Lighting (Smooth Architectural Wash + Overhead Rig Key) ---
+    const ambient = new THREE.AmbientLight(0xffffff, 0.32);
     scene.add(ambient);
 
-    const wallZPositions = [-2.2, -5.8, -9.4, -12.6];
-    for (const wz of wallZPositions) {
-      for (const side of [-1, 1]) {
-        const spot = new THREE.SpotLight(0xffffff, 18, 12, Math.PI * 0.28, 0.82, 1.4);
-        spot.position.set(side * 2.3, 4.9, wz);
-        spot.target.position.set(side * 4.2, 2.2, wz);
-        scene.add(spot);
-        scene.add(spot.target);
-      }
+    const rigKeyLight = new THREE.DirectionalLight(0xf6f6f4, 1.35);
+    rigKeyLight.position.set(0.6, 6.8, -1.5);
+    rigKeyLight.target.position.set(0, 1.2, -7.2);
+    scene.add(rigKeyLight);
+    scene.add(rigKeyLight.target);
+
+    const wallFillZ = [-2.5, -7.5, -12.0];
+    for (const wz of wallFillZ) {
+      const floorLinearFill = new THREE.PointLight(0xe4e4e8, 3.2, 13, 1.3);
+      floorLinearFill.position.set(0, 1.35, wz);
+      scene.add(floorLinearFill);
     }
 
-    const artSpot = new THREE.SpotLight(0xfff8f4, 24, 14, Math.PI * 0.34, 0.75, 1.1);
-    artSpot.position.set(0, 4.4, -9.8);
-    artSpot.target.position.set(0, 1.9, -13.9);
+    const artSpot = new THREE.SpotLight(0xfffaf6, 18, 15, Math.PI * 0.36, 0.78, 1.1);
+    artSpot.position.set(0, 5.1, -9.2);
+    artSpot.target.position.set(0, 1.92, -13.95);
     scene.add(artSpot);
     scene.add(artSpot.target);
-
-    const floorBounce = new THREE.PointLight(0xdcdce2, 2.4, 14, 1.5);
-    floorBounce.position.set(0, 2.2, -6.5);
-    scene.add(floorBounce);
 
     const handleResize = () => {
       const { w, h } = getSize();
@@ -470,28 +495,28 @@ export function GalleryScene({
     };
     window.addEventListener('resize', handleResize);
 
-    // Camera sweeps overhead -> symmetrical corridor during auto entrance (0 -> 1),
-    // then pushes subtly forward as visitor scrolls into black Belief panel
+    // Scroll-driven camera descent: high overhead (0.00) -> symmetrical eye-level (0.36)
     let rafId: number | null = null;
     let currentCamX = 0;
     let currentLookX = 0;
 
     const render = () => {
-      const introT = prefersReducedMotion ? 1 : smoothstep(0.02, 1, entranceRef.current);
+      const s = scrollRef.current;
+      const descentT = prefersReducedMotion ? 1 : smoothstep(0.0, 0.36, s);
 
-      // Subtle scroll push enhances depth as gallery lifts into top bar
-      const scrollPush = prefersReducedMotion ? 0 : smoothstep(0.02, 0.38, scrollRef.current);
+      // Gentle continuation push as gallery lifts to reveal black Belief panel
+      const scrollPush = prefersReducedMotion ? 0 : smoothstep(0.36, 0.62, s);
 
       const targetCamX = prefersReducedMotion ? 0 : pointerRef.current.x * 0.28;
       const targetLookX = prefersReducedMotion ? 0 : pointerRef.current.x * 0.14;
       currentCamX += (targetCamX - currentCamX) * 0.08;
       currentLookX += (targetLookX - currentLookX) * 0.08;
 
-      // Overhead tilt -> centered symmetrical corridor eye-level
-      const camY = 3.92 + (1.72 - 3.92) * introT - scrollPush * 0.22;
-      const camZ = 1.45 + (2.8 - 1.45) * introT - scrollPush * 0.8;
-      const lookY = -0.85 + (1.68 - -0.85) * introT;
-      const lookZ = -5.8 + (-13.95 - -5.8) * introT;
+      // Overhead tilt (VIDEO 2 00:00) -> centered corridor eye-level (VIDEO 2 00:09)
+      const camY = 6.85 + (1.58 - 6.85) * descentT - scrollPush * 0.16;
+      const camZ = -2.5 + (3.8 - -2.5) * descentT - scrollPush * 0.65;
+      const lookY = -0.2 + (1.72 - -0.2) * descentT;
+      const lookZ = -9.2 + (-13.95 - -9.2) * descentT;
 
       camera.position.set(currentCamX, camY, camZ);
       camera.lookAt(currentLookX, lookY, lookZ);
@@ -560,7 +585,7 @@ export function GalleryScene({
     if (isActive && !prefersReducedMotion && !document.hidden) {
       startLoopRef.current?.();
     }
-  }, [isActive, prefersReducedMotion, scrollProgress, entranceProgress]);
+  }, [isActive, prefersReducedMotion, scrollProgress]);
 
   if (webglUnavailable) {
     return <div className="gallery-fallback" aria-hidden="true" />;

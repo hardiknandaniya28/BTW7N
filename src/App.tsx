@@ -6,7 +6,6 @@ import { SpatialNode } from './components/SpatialNode';
 import { JOIN_ECHO_NODES } from './data/composition';
 import { usePointerParallax } from './hooks/usePointerParallax';
 import { useScrollProgress } from './hooks/useScrollProgress';
-import { useThemeMode } from './hooks/useThemeMode';
 import { useViewport } from './hooks/useViewport';
 import { smoothstep } from './utils/math';
 
@@ -21,7 +20,6 @@ export function App() {
   const headerBrandAnchorRef = useRef<HTMLSpanElement>(null);
 
   const { isMobile, prefersReducedMotion } = useViewport();
-  const { activeTheme, isManual, toggleTheme, resetToAuto } = useThemeMode();
   const scrollProgress = useScrollProgress(trackRef, prefersReducedMotion);
   const pointerOffset = usePointerParallax(!isMobile && !prefersReducedMotion);
 
@@ -81,7 +79,7 @@ export function App() {
   useEffect(() => {
     const prev = prevProgressRef.current;
     prevProgressRef.current = scrollProgress;
-    if (isFormOpen && scrollProgress < prev && scrollProgress < 0.72) {
+    if (isFormOpen && scrollProgress < prev && scrollProgress < 0.78) {
       setIsFormOpen(false);
     }
   }, [isFormOpen, scrollProgress]);
@@ -98,25 +96,21 @@ export function App() {
   };
 
   const showGalleryCue = introComplete && scrollProgress < 0.08;
-  const showReturnCue = scrollProgress > 0.88 && !isFormOpen;
+  const showReturnCue = scrollProgress > 0.9 && !isFormOpen;
 
   const phaseLabel =
     effectiveTransition < 0.5
       ? '00 / index'
-      : scrollProgress < 0.68
+      : scrollProgress < 0.78
         ? '01 / belief'
         : '02 / open';
 
-  // Keep dark canvas across Intro + Belief gallery, then restore Day/Night for Join Us
-  const isDarkHeroOrBelief = scrollProgress < 0.68;
   const hideHeaderMeta = effectiveTransition < 0.55 || (isFormOpen && isMobile);
 
   return (
     <main className="canvas-track" ref={trackRef}>
       <div
-        className={`canvas-stage ${isFormOpen ? 'canvas-stage--form-open' : ''} ${
-          isDarkHeroOrBelief ? 'canvas-stage--belief-dark' : ''
-        }`}
+        className={`canvas-stage ${isFormOpen ? 'canvas-stage--form-open' : ''} canvas-stage--belief-dark`}
       >
         {/* Top-left layout anchor marking BTW7N's settled header position */}
         <span
@@ -127,45 +121,13 @@ export function App() {
           BTW7N
         </span>
 
-        {/* Minimal top-right phase & Day/Night control */}
+        {/* Minimal top-right phase indicator */}
         <div
           className={`studio-mark ${hideHeaderMeta ? 'studio-mark--hidden' : ''}`}
         >
           <div className="studio-mark__meta">
             <span className="studio-mark__phase" aria-hidden="true">
               {phaseLabel}
-            </span>
-            <span className="studio-mark__sep" aria-hidden="true">
-              ·
-            </span>
-            <span className="theme-control">
-              <button
-                type="button"
-                className="theme-toggle"
-                onClick={toggleTheme}
-                tabIndex={hideHeaderMeta ? -1 : 0}
-                aria-label={`switch to ${activeTheme === 'day' ? 'night' : 'day'} mode (currently ${activeTheme}${isManual ? ', manual' : ', automatic'})`}
-                title={
-                  isManual
-                    ? `Switch to ${activeTheme === 'day' ? 'night' : 'day'} mode`
-                    : `Auto (${activeTheme}) — click to switch manually`
-                }
-              >
-                {activeTheme}
-                {!isManual && ' · auto'}
-              </button>
-              {isManual && (
-                <button
-                  type="button"
-                  className="theme-reset"
-                  onClick={resetToAuto}
-                  tabIndex={hideHeaderMeta ? -1 : 0}
-                  aria-label="return to automatic day and night mode"
-                  title="Return to automatic time-based mode"
-                >
-                  auto
-                </button>
-              )}
             </span>
           </div>
         </div>
@@ -210,7 +172,7 @@ export function App() {
           onOpenForm={() => setIsFormOpen(true)}
           onCloseForm={() => setIsFormOpen(false)}
           onEnsureScrolledToJoin={() => {
-            if (scrollProgress < 0.94) {
+            if (scrollProgress < 0.96) {
               scrollToProgress(1);
             }
           }}
@@ -221,8 +183,8 @@ export function App() {
           <button
             type="button"
             className="canvas-cue canvas-cue--hero"
-            onClick={() => scrollToProgress(0.45)}
-            aria-label="scroll to belief"
+            onClick={() => scrollToProgress(0.36)}
+            aria-label="scroll to explore gallery"
           >
             scroll ↓
           </button>

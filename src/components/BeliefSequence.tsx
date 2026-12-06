@@ -31,10 +31,11 @@ export function BeliefSequence({
       : 0
     : smoothstep(0.04, 0.92, transitionProgress);
 
-  // Gallery upper shift (0.04 -> 0.40): leaves upper gallery strip at top while black Belief rises
-  const galleryShiftT = smoothstep(0.04, 0.40, scrollProgress);
+  // Phase 1 (0.00 -> 0.36): camera descends from overhead into symmetrical corridor.
+  // Phase 2 (0.36 -> 0.62): gallery lifts to upper strip while black Belief panel rises.
+  const galleryShiftT = smoothstep(0.36, 0.62, scrollProgress);
   // Final dissolve into Part Two (Join Us)
-  const exitToJoinT = smoothstep(0.60, 0.70, scrollProgress);
+  const exitToJoinT = smoothstep(0.72, 0.80, scrollProgress);
 
   const sectionOpacity = beliefEnterT * (1 - exitToJoinT);
   const isRevealingOrVisible = transitionProgress > 0.005 && exitToJoinT < 0.99;
@@ -45,14 +46,14 @@ export function BeliefSequence({
     : (1 - beliefEnterT) * 4 - galleryShiftT * 76;
   const galleryScale = prefersReducedMotion ? 1 : 0.97 + 0.03 * beliefEnterT;
 
-  // Black Belief section rises cleanly from bottom (0.04 -> 0.40)
+  // Black Belief section rises cleanly from bottom (0.36 -> 0.62)
   const curtainYPercent = prefersReducedMotion ? 0 : (1 - galleryShiftT) * 100;
 
-  // Distorted character assembly scrubs continuously with scroll (0.10 -> 0.44)
+  // Distorted character assembly scrubs continuously with scroll (0.40 -> 0.62)
   // and cleanly reverses when scrolling backwards
-  const assemblyProgress = smoothstep(0.10, 0.44, scrollProgress);
+  const assemblyProgress = smoothstep(0.40, 0.62, scrollProgress);
   // Label & supporting definition appear after main headline begins settling
-  const labelAndSummaryT = smoothstep(0.28, 0.48, scrollProgress);
+  const labelAndSummaryT = smoothstep(0.52, 0.66, scrollProgress);
 
   const galleryActive = transitionProgress > 0.005 && exitToJoinT < 0.96 && galleryShiftT < 0.99;
   const beliefActive = galleryShiftT > 0.02 && exitToJoinT < 0.95;
@@ -81,7 +82,6 @@ export function BeliefSequence({
           isActive={galleryActive}
           prefersReducedMotion={prefersReducedMotion}
           scrollProgress={scrollProgress}
-          entranceProgress={transitionProgress}
           onReady={onGalleryReady}
         />
       </div>

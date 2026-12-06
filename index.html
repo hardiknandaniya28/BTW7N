@@ -1,44 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="night">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BTW7N</title>
-  <script>
-    (function () {
-      try {
-        var pref = window.localStorage.getItem('btw7n-theme-preference');
-        var theme = pref === 'day' || pref === 'night' ? pref : null;
-        if (!theme) {
-          var now = new Date();
-          var tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-          var hour = now.getHours();
-          if (tz) {
-            var parts = new Intl.DateTimeFormat('en-GB', {
-              timeZone: tz,
-              hour: '2-digit',
-              hourCycle: 'h23'
-            }).formatToParts(now);
-            for (var i = 0; i < parts.length; i++) {
-              if (parts[i].type === 'hour') {
-                var parsed = Number(parts[i].value);
-                if (!isNaN(parsed)) {
-                  hour = parsed === 24 ? 0 : parsed;
-                }
-                break;
-              }
-            }
-          }
-          theme = hour >= 6 && hour < 18 ? 'day' : 'night';
-        }
-        document.documentElement.dataset.theme = theme;
-        document.documentElement.style.colorScheme = theme === 'night' ? 'dark' : 'light';
-      } catch (e) {}
-    })();
-  </script>
   <style>
-    html[data-theme='night'] {
+    html {
+      color-scheme: dark;
       background-color: #0b0b0c;
       color: #f1f1ed;
     }

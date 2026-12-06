@@ -1,19 +1,4 @@
-:root,
-html[data-theme='day'] {
-  --bg: #ffffff;
-  --ink: #0a0a0a;
-  --ink-secondary: #686868;
-  --ink-whisper: #8e8e8e;
-  --hairline: rgba(10, 10, 10, 0.16);
-  --hairline-focus: rgba(10, 10, 10, 0.85);
-  --placeholder: rgba(10, 10, 10, 0.28);
-  --focus-ring: rgba(10, 10, 10, 0.45);
-  --submit-underline: rgba(10, 10, 10, 0.55);
-  --selection-bg: rgba(10, 10, 10, 0.09);
-  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-html[data-theme='night'] {
+:root {
   --bg: #0b0b0c;
   --ink: #f1f1ed;
   --ink-secondary: #a6a6a0;
@@ -24,6 +9,7 @@ html[data-theme='night'] {
   --focus-ring: rgba(241, 241, 237, 0.5);
   --submit-underline: rgba(241, 241, 237, 0.58);
   --selection-bg: rgba(241, 241, 237, 0.14);
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 *,
@@ -60,19 +46,11 @@ body {
   color: var(--ink);
 }
 
-html[data-theme-ready='true'],
-html[data-theme-ready='true'] body,
-html[data-theme-ready='true'] .canvas-stage {
-  transition:
-    background-color 650ms var(--ease-calm),
-    color 650ms var(--ease-calm);
-}
-
-/* Continuous scroll track: Belief Gallery -> Black Belief -> Join Us */
+/* Continuous scroll track: Belief Gallery Camera Descent -> Black Belief -> Join Us */
 .canvas-track {
   position: relative;
   width: 100%;
-  height: 340vh;
+  height: 420vh;
 }
 
 .canvas-stage {
@@ -136,12 +114,6 @@ html[data-theme-ready='true'] .canvas-stage {
   opacity: 0;
 }
 
-.studio-mark--hidden .theme-control,
-.studio-mark--hidden .theme-toggle,
-.studio-mark--hidden .theme-reset {
-  pointer-events: none;
-}
-
 .studio-mark__name {
   font-size: 0.82rem;
   letter-spacing: -0.02em;
@@ -160,42 +132,6 @@ html[data-theme-ready='true'] .canvas-stage {
 
 .studio-mark__phase {
   color: var(--ink-whisper);
-}
-
-.studio-mark__sep {
-  opacity: 0.45;
-}
-
-.theme-control {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.36rem;
-  pointer-events: auto;
-}
-
-.theme-toggle,
-.theme-reset {
-  border: none;
-  background: transparent;
-  padding: 0.2rem 0.1rem;
-  min-height: 28px;
-  font-family: inherit;
-  font-size: 0.74rem;
-  letter-spacing: -0.01em;
-  color: var(--ink-whisper);
-  cursor: pointer;
-  transition: color 280ms var(--ease-calm);
-}
-
-.theme-toggle:hover,
-.theme-reset:hover {
-  color: var(--ink);
-}
-
-.theme-toggle:focus-visible,
-.theme-reset:focus-visible {
-  outline: 1px solid var(--focus-ring);
-  outline-offset: 4px;
 }
 
 /* Part One — 3D Gallery Corridor + Scroll-Driven Belief Emergence */
@@ -799,7 +735,7 @@ html[data-theme-ready='true'] .canvas-stage {
 /* Mobile recomposition */
 @media (max-width: 767px) {
   .canvas-track {
-    height: 310vh;
+    height: 380vh;
   }
 
   .header-brand-anchor {
@@ -888,9 +824,6 @@ html[data-theme-ready='true'] .canvas-stage {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-theme-ready='true'],
-  html[data-theme-ready='true'] body,
-  html[data-theme-ready='true'] .canvas-stage,
   .belief-gallery-experience,
   .belief-gallery-wrap,
   .belief-black-panel,
