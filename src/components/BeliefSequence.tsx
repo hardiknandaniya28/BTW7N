@@ -1,13 +1,20 @@
+import { useCallback, useState } from 'react';
 import { PointerOffset } from '../hooks/usePointerParallax';
 import { smoothstep } from '../utils/math';
 import { DistortedAssemblyText } from './DistortedAssemblyText';
 import { GalleryScene } from './GalleryScene';
+import type { WallDestination } from './WallPortalPage';
 
 interface BeliefSequenceProps {
   scrollProgress: number;
   transitionProgress: number;
   pointerOffset: PointerOffset;
+  isMobile: boolean;
   prefersReducedMotion: boolean;
+  activePortalWall: WallDestination | null;
+  portalProgress: number;
+  portalState: 'idle' | 'entering' | 'open' | 'exiting';
+  onSelectWall: (wall: WallDestination) => void;
   onGalleryReady: () => void;
 }
 
@@ -21,9 +28,26 @@ export function BeliefSequence({
   scrollProgress,
   transitionProgress,
   pointerOffset,
+  isMobile,
   prefersReducedMotion,
+  activePortalWall,
+  portalProgress,
+  portalState,
+  onSelectWall,
   onGalleryReady,
 }: BeliefSequenceProps) {
+  const [raycastHoverWall, setRaycastHoverWall] = useState<WallDestination | null>(null);
+  const [hoverPos, setHoverPos] = useState<{ x: number; y: number } | null>(null);
+  const [externalHoverWall, setExternalHoverWall] = useState<WallDestination | null>(null);
+
+  const handleHoverWallChange = useCallback(
+    (wall: WallDestination | null, pos: { x: number; y: number } | null) => {
+      setRaycastHoverWall(wall);
+      setHoverPos(pos);
+    },
+    [],
+  );
+
   // Progressive reveal synchronized with automatic intro exit (0 -> 1)
   const beliefEnterT = prefersReducedMotion
     ? transitionProgress >= 1
@@ -40,10 +64,20 @@ export function BeliefSequence({
   const sectionOpacity = beliefEnterT * (1 - exitToJoinT);
   const isRevealingOrVisible = transitionProgress > 0.005 && exitToJoinT < 0.99;
 
+  // Allow clicking Left/Right walls once intro settles and while gallery walls remain visible
+  const wallInteractionEnabled =
+    transitionProgress >= 0.98 &&
+    galleryShiftT < 0.55 &&
+    exitToJoinT < 0.1 &&
+    portalState === 'idle';
+
+  // Freeze gallery lift cleanly during portal entry so camera glides inside corridor
+  const effectiveGalleryShift = portalProgress > 0.01 ? 0 : galleryShiftT;
+
   // Gallery subtly arrives forward & upward during auto transition, then lifts cleanly (-76%)
   const galleryYPercent = prefersReducedMotion
     ? 0
-    : (1 - beliefEnterT) * 4 - galleryShiftT * 76;
+    : (1 - beliefEnterT) * 4 - effectiveGalleryShift * 76;
   const galleryScale = prefersReducedMotion ? 1 : 0.97 + 0.03 * beliefEnterT;
 
   // Black Belief section rises cleanly from bottom (0.36 -> 0.62)
@@ -55,8 +89,14 @@ export function BeliefSequence({
   // Label & supporting definition appear after main headline begins settling
   const labelAndSummaryT = smoothstep(0.52, 0.66, scrollProgress);
 
-  const galleryActive = transitionProgress > 0.005 && exitToJoinT < 0.96 && galleryShiftT < 0.99;
-  const beliefActive = galleryShiftT > 0.02 && exitToJoinT < 0.95;
+  const galleryActive =
+    (transitionProgress > 0.005 && exitToJoinT < 0.96 && galleryShiftT < 0.99) ||
+    portalState !== 'idle';
+  const beliefActive = galleryShiftT > 0.02 && exitToJoinT < 0.95 && portalState === 'idle';
+
+  const highlightedWall = wallInteractionEnabled
+    ? externalHoverWall ?? raycastHoverWall
+    : null;
 
   return (
     <section
@@ -82,8 +122,66 @@ export function BeliefSequence({
           isActive={galleryActive}
           prefersReducedMotion={prefersReducedMotion}
           scrollProgress={scrollProgress}
+          interactionEnabled={wallInteractionEnabled}
+          activePortalWall={activePortalWall}
+          portalProgress={portalProgress}
+          externalHoverWall={externalHoverWall}
+          onHoverWallChange={handleHoverWallChange}
+          onSelectWall={onSelectWall}
           onReady={onGalleryReady}
         />
+
+        {/* Accessible & touch-friendly architectural wall labels synced with 3D raycast hover */}
+        {wallInteractionEnabled && (
+          <>
+            <button
+              type="button"
+              className={`wall-edge-trigger wall-edge-trigger--left ${
+                highlightedWall === 'experiences' ? 'wall-edge-trigger--hovered' : ''
+              }`}
+              onMouseEnter={() => setExternalHoverWall('experiences')}
+              onMouseLeave={() => setExternalHoverWall(null)}
+              onFocus={() => setExternalHoverWall('experiences')}
+              onBlur={() => setExternalHoverWall(null)}
+              onClick={() => onSelectWall('experiences')}
+              aria-label="Enter Experiences via left gallery wall"
+            >
+              ← experiences
+            </button>
+
+            <button
+              type="button"
+              className={`wall-edge-trigger wall-edge-trigger--right ${
+                highlightedWall === 'create' ? 'wall-edge-trigger--hovered' : ''
+              }`}
+              onMouseEnter={() => setExternalHoverWall('create')}
+              onMouseLeave={() => setExternalHoverWall(null)}
+              onFocus={() => setExternalHoverWall('create')}
+              onBlur={() => setExternalHoverWall(null)}
+              onClick={() => onSelectWall('create')}
+              aria-label="Enter Create via right gallery wall"
+            >
+              create →
+            </button>
+          </>
+        )}
+
+        {/* Cursor-tracking hover badge along exposed 3D wall geometry on desktop */}
+        {!isMobile &&
+          wallInteractionEnabled &&
+          raycastHoverWall &&
+          hoverPos && (
+            <div
+              className="wall-cursor-label"
+              style={{
+                left: `${hoverPos.x}px`,
+                top: `${hoverPos.y}px`,
+              }}
+              aria-hidden="true"
+            >
+              {raycastHoverWall === 'create' ? 'CREATE ↗' : 'EXPERIENCES ↗'}
+            </div>
+          )}
       </div>
 
       {/* Emerging Black Belief Section */}
