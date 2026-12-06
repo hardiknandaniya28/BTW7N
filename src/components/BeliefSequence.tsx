@@ -189,7 +189,7 @@ export function BeliefSequence({
         />
       </div>
 
-      {/* Emerging Black Belief Editorial Experience */}
+      {/* Pure Black & White Editorial Belief Manifesto */}
       <div
         ref={panelRef}
         className="belief-black-panel"
@@ -243,74 +243,66 @@ export function BeliefSequence({
           {/* SECTION 01 — BTW7N STUDIO */}
           <section
             aria-labelledby="belief-studio-heading"
-            className="belief-division belief-division--studio"
+            className="belief-division"
           >
-            <div className="belief-division__grid">
-              <div className="belief-division__copy">
-                <p
-                  className="belief-division__index"
-                  style={{
-                    opacity: studioHeadT,
-                    transform: prefersReducedMotion
-                      ? 'none'
-                      : `translate3d(0, ${((1 - studioHeadT) * 14).toFixed(2)}px, 0)`,
-                  }}
-                >
-                  01 / CREATIVE ECOSYSTEM
-                </p>
+            <p
+              className="belief-division__index"
+              style={{
+                opacity: studioHeadT,
+                transform: prefersReducedMotion
+                  ? 'none'
+                  : `translate3d(0, ${((1 - studioHeadT) * 14).toFixed(2)}px, 0)`,
+              }}
+            >
+              01 / STUDIO
+            </p>
 
-                <div className="belief-division__mask">
-                  <h2
-                    id="belief-studio-heading"
-                    className="belief-division__heading belief-division__heading--studio"
-                    style={{
-                      opacity: studioHeadT,
-                      transform: prefersReducedMotion
-                        ? 'none'
-                        : `translate3d(0, ${((1 - studioHeadT) * 105).toFixed(2)}%, 0)`,
-                    }}
-                  >
-                    BTW7N STUDIO
-                  </h2>
-                </div>
+            <div className="belief-division__mask">
+              <h2
+                id="belief-studio-heading"
+                className="belief-division__heading"
+                style={{
+                  opacity: studioHeadT,
+                  transform: prefersReducedMotion
+                    ? 'none'
+                    : `translate3d(0, ${((1 - studioHeadT) * 105).toFixed(2)}%, 0)`,
+                }}
+              >
+                BTW7N STUDIO
+              </h2>
+            </div>
 
-                <p
-                  className="belief-division__statement"
-                  style={{
-                    opacity: studioSubT,
-                    transform: prefersReducedMotion
-                      ? 'none'
-                      : `translate3d(0, ${((1 - studioSubT) * 20).toFixed(2)}px, 0)`,
-                  }}
-                >
-                  A multidisciplinary creative studio providing creatives with the tools,
-                  resources and spaces to bring their ideas to life.
-                </p>
+            <p
+              className="belief-division__statement"
+              style={{
+                opacity: studioSubT,
+                transform: prefersReducedMotion
+                  ? 'none'
+                  : `translate3d(0, ${((1 - studioSubT) * 20).toFixed(2)}px, 0)`,
+              }}
+            >
+              A multidisciplinary creative studio providing creatives with the tools,
+              resources and spaces to bring their ideas to life.
+            </p>
 
-                <p
-                  className="belief-division__body"
-                  style={{
-                    opacity: studioBodyT,
-                    transform: prefersReducedMotion
-                      ? 'none'
-                      : `translate3d(0, ${((1 - studioBodyT) * 22).toFixed(2)}px, 0)`,
-                  }}
-                >
-                  We discover people across disciplines, map their creative languages and
-                  bring together unconventional combinations of talent. We help them work,
-                  collaborate and build faster, smarter and more freely, turning ideas into
-                  original projects and meaningful human experiences.
-                </p>
+            <div
+              className="belief-division__body-row"
+              style={{
+                opacity: studioBodyT,
+                transform: prefersReducedMotion
+                  ? 'none'
+                  : `translate3d(0, ${((1 - studioBodyT) * 22).toFixed(2)}px, 0)`,
+              }}
+            >
+              <p className="belief-division__body">
+                We discover people across disciplines, map their creative languages and
+                bring together unconventional combinations of talent. We help them work,
+                collaborate and build faster, smarter and more freely, turning ideas into
+                original projects and meaningful human experiences.
+              </p>
 
-                <ul
-                  className="belief-division__disciplines"
-                  style={{
-                    opacity: studioBodyT,
-                    transform: prefersReducedMotion
-                      ? 'none'
-                      : `translate3d(0, ${((1 - studioBodyT) * 16).toFixed(2)}px, 0)`,
-                  }}
-                >
+              <div className="belief-division__aside">
+                <ul className="belief-division__disciplines">
                   {STUDIO_PILLARS.map((item) => (
                     <li key={item} className="belief-division__discipline">
                       {item}
@@ -318,52 +310,9 @@ export function BeliefSequence({
                   ))}
                 </ul>
 
-                <p
-                  className="belief-division__mantra belief-division__mantra--studio"
-                  style={{
-                    opacity: studioBodyT,
-                    transform: prefersReducedMotion
-                      ? 'none'
-                      : `translate3d(0, ${((1 - studioBodyT) * 14).toFixed(2)}px, 0)`,
-                  }}
-                >
+                <p className="belief-division__mantra">
                   A PLACE TO MAKE THINGS HAPPEN.
                 </p>
-              </div>
-
-              <div
-                className="belief-division__visuals"
-                style={{
-                  opacity: studioSubT,
-                  transform: prefersReducedMotion
-                    ? 'none'
-                    : `translate3d(0, ${((1 - studioSubT) * 32).toFixed(2)}px, 0)`,
-                }}
-              >
-                <figure className="belief-division__figure belief-division__figure--primary">
-                  <img
-                    src="/images/create-workshop-collab.jpg"
-                    alt="Artists and makers collaborating across a raw concrete studio table"
-                    className="belief-division__img"
-                    style={{
-                      transform: prefersReducedMotion
-                        ? 'none'
-                        : `scale(${(1.06 - studioSubT * 0.06).toFixed(4)})`,
-                    }}
-                  />
-                </figure>
-                <figure className="belief-division__figure belief-division__figure--secondary">
-                  <img
-                    src="/images/create-tools-camera.jpg"
-                    alt="Production camera, optics, meter, and audio microphone on studio slate"
-                    className="belief-division__img"
-                    style={{
-                      transform: prefersReducedMotion
-                        ? 'none'
-                        : `scale(${(1.06 - studioBodyT * 0.06).toFixed(4)})`,
-                    }}
-                  />
-                </figure>
               </div>
             </div>
           </section>
@@ -371,109 +320,66 @@ export function BeliefSequence({
           {/* SECTION 02 — BTW7N SPACES */}
           <section
             aria-labelledby="belief-spaces-heading"
-            className="belief-division belief-division--spaces"
+            className="belief-division belief-division--end"
           >
-            <div className="belief-division__grid belief-division__grid--spaces">
-              <div
-                className="belief-division__visuals belief-division__visuals--spaces"
+            <p
+              className="belief-division__index"
+              style={{
+                opacity: spacesHeadT,
+                transform: prefersReducedMotion
+                  ? 'none'
+                  : `translate3d(0, ${((1 - spacesHeadT) * 14).toFixed(2)}px, 0)`,
+              }}
+            >
+              02 / SPACES
+            </p>
+
+            <div className="belief-division__mask">
+              <h2
+                id="belief-spaces-heading"
+                className="belief-division__heading"
                 style={{
-                  opacity: spacesSubT,
+                  opacity: spacesHeadT,
                   transform: prefersReducedMotion
                     ? 'none'
-                    : `translate3d(0, ${((1 - spacesSubT) * 32).toFixed(2)}px, 0)`,
+                    : `translate3d(0, ${((1 - spacesHeadT) * 105).toFixed(2)}%, 0)`,
                 }}
               >
-                <figure className="belief-division__figure belief-division__figure--primary">
-                  <img
-                    src="/images/exp-immersive-light.jpg"
-                    alt="Visitors standing inside monumental shafts of light within a brutalist space"
-                    className="belief-division__img"
-                    style={{
-                      transform: prefersReducedMotion
-                        ? 'none'
-                        : `scale(${(1.06 - spacesSubT * 0.06).toFixed(4)})`,
-                    }}
-                  />
-                </figure>
-                <figure className="belief-division__figure belief-division__figure--secondary">
-                  <img
-                    src="/images/exp-live-gathering.jpg"
-                    alt="Intimate live audiovisual performance and cinema projection gathering"
-                    className="belief-division__img"
-                    style={{
-                      transform: prefersReducedMotion
-                        ? 'none'
-                        : `scale(${(1.06 - spacesBodyT * 0.06).toFixed(4)})`,
-                    }}
-                  />
-                </figure>
-              </div>
+                BTW7N SPACES
+              </h2>
+            </div>
 
-              <div className="belief-division__copy">
-                <p
-                  className="belief-division__index"
-                  style={{
-                    opacity: spacesHeadT,
-                    transform: prefersReducedMotion
-                      ? 'none'
-                      : `translate3d(0, ${((1 - spacesHeadT) * 14).toFixed(2)}px, 0)`,
-                  }}
-                >
-                  02 / CULTURAL EXPERIENCES
-                </p>
+            <p
+              className="belief-division__statement"
+              style={{
+                opacity: spacesSubT,
+                transform: prefersReducedMotion
+                  ? 'none'
+                  : `translate3d(0, ${((1 - spacesSubT) * 20).toFixed(2)}px, 0)`,
+              }}
+            >
+              We create spaces for extraordinary human experiences.
+            </p>
 
-                <div className="belief-division__mask">
-                  <h2
-                    id="belief-spaces-heading"
-                    className="belief-division__heading belief-division__heading--spaces"
-                    style={{
-                      opacity: spacesHeadT,
-                      transform: prefersReducedMotion
-                        ? 'none'
-                        : `translate3d(0, ${((1 - spacesHeadT) * 105).toFixed(2)}%, 0)`,
-                    }}
-                  >
-                    BTW7N SPACES
-                  </h2>
-                </div>
+            <div
+              className="belief-division__body-row"
+              style={{
+                opacity: spacesBodyT,
+                transform: prefersReducedMotion
+                  ? 'none'
+                  : `translate3d(0, ${((1 - spacesBodyT) * 22).toFixed(2)}px, 0)`,
+              }}
+            >
+              <p className="belief-division__body">
+                Places where people can discover new worlds, experience different
+                perspectives, connect with others and learn something new. Through
+                performances, adventures, exhibitions, gatherings and immersive
+                experiences, we create opportunities for people to participate, explore
+                and experience the extraordinary.
+              </p>
 
-                <p
-                  className="belief-division__statement"
-                  style={{
-                    opacity: spacesSubT,
-                    transform: prefersReducedMotion
-                      ? 'none'
-                      : `translate3d(0, ${((1 - spacesSubT) * 20).toFixed(2)}px, 0)`,
-                  }}
-                >
-                  We create spaces for extraordinary human experiences.
-                </p>
-
-                <p
-                  className="belief-division__body"
-                  style={{
-                    opacity: spacesBodyT,
-                    transform: prefersReducedMotion
-                      ? 'none'
-                      : `translate3d(0, ${((1 - spacesBodyT) * 22).toFixed(2)}px, 0)`,
-                  }}
-                >
-                  Places where people can discover new worlds, experience different
-                  perspectives, connect with others and learn something new. Through
-                  performances, adventures, exhibitions, gatherings and immersive
-                  experiences, we create opportunities for people to participate, explore
-                  and experience the extraordinary.
-                </p>
-
-                <ul
-                  className="belief-division__disciplines"
-                  style={{
-                    opacity: spacesBodyT,
-                    transform: prefersReducedMotion
-                      ? 'none'
-                      : `translate3d(0, ${((1 - spacesBodyT) * 16).toFixed(2)}px, 0)`,
-                  }}
-                >
+              <div className="belief-division__aside">
+                <ul className="belief-division__disciplines">
                   {SPACES_PILLARS.map((item) => (
                     <li key={item} className="belief-division__discipline">
                       {item}
@@ -481,15 +387,7 @@ export function BeliefSequence({
                   ))}
                 </ul>
 
-                <p
-                  className="belief-division__mantra belief-division__mantra--spaces"
-                  style={{
-                    opacity: spacesBodyT,
-                    transform: prefersReducedMotion
-                      ? 'none'
-                      : `translate3d(0, ${((1 - spacesBodyT) * 14).toFixed(2)}px, 0)`,
-                  }}
-                >
+                <p className="belief-division__mantra">
                   A PLACE TO EXPERIENCE THINGS.
                 </p>
               </div>
