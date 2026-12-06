@@ -302,6 +302,23 @@ body {
   will-change: transform, opacity;
 }
 
+.belief-studio-copy {
+  margin-top: clamp(1.6rem, 3.8vh, 2.8rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.25rem, 2.8vh, 2rem);
+  max-width: 62ch;
+}
+
+.belief-studio-copy .belief-division__statement {
+  margin-top: 0;
+  max-width: 48ch;
+}
+
+.belief-studio-copy .belief-division__body {
+  max-width: 54ch;
+}
+
 .belief-division__body-row {
   margin-top: clamp(1.8rem, 4.2vh, 3.2rem);
   padding-top: clamp(1.4rem, 3vh, 2.2rem);
@@ -685,47 +702,6 @@ body {
   overflow: hidden;
   opacity: 0;
   pointer-events: none;
-}
-
-.form-consent {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.55rem;
-  margin: 0.25rem 0 0.75rem;
-  cursor: pointer;
-}
-
-.form-consent__checkbox {
-  appearance: none;
-  -webkit-appearance: none;
-  flex-shrink: 0;
-  width: 13px;
-  height: 13px;
-  margin-top: 0.14rem;
-  border: 1px solid var(--hairline-focus);
-  border-radius: 0;
-  background: transparent;
-  cursor: pointer;
-  position: relative;
-}
-
-.form-consent__checkbox:checked::after {
-  content: '';
-  position: absolute;
-  inset: 2px;
-  background-color: var(--ink);
-}
-
-.form-consent__checkbox:focus-visible {
-  outline: 1px solid var(--focus-ring);
-  outline-offset: 3px;
-}
-
-.form-consent__text {
-  font-size: 0.76rem;
-  line-height: 1.38;
-  letter-spacing: -0.012em;
-  color: var(--ink-whisper);
 }
 
 .form-actions {

@@ -3,17 +3,12 @@ import { PointerOffset } from '../hooks/usePointerParallax';
 import { smoothstep } from '../utils/math';
 import { DistortedAssemblyText } from './DistortedAssemblyText';
 import { GalleryScene } from './GalleryScene';
-import type { WallDestination } from './WallPortalPage';
 
 interface BeliefSequenceProps {
   scrollProgress: number;
   transitionProgress: number;
   pointerOffset: PointerOffset;
   prefersReducedMotion: boolean;
-  activePortalWall: WallDestination | null;
-  portalProgress: number;
-  portalState: 'idle' | 'entering' | 'open' | 'exiting';
-  onSelectWall: (wall: WallDestination) => void;
   onGalleryReady: () => void;
 }
 
@@ -22,15 +17,6 @@ const HEADLINE_TEXT =
 
 const DEFINITION_TEXT =
   'We discover people across disciplines, map their creative languages, and assemble unconventional combinations of talent to create human experiences and original cultural projects.';
-
-const STUDIO_PILLARS = [
-  'Tools and equipment',
-  'Creative resources',
-  'Production and working spaces',
-  'Creative collaborations',
-  'Experimentation and making',
-  'Original projects',
-] as const;
 
 const SPACES_PILLARS = [
   'Performances',
@@ -47,10 +33,6 @@ export function BeliefSequence({
   transitionProgress,
   pointerOffset,
   prefersReducedMotion,
-  activePortalWall,
-  portalProgress,
-  portalState,
-  onSelectWall,
   onGalleryReady,
 }: BeliefSequenceProps) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -101,20 +83,10 @@ export function BeliefSequence({
   const sectionOpacity = beliefEnterT * (1 - exitToJoinT);
   const isRevealingOrVisible = transitionProgress > 0.005 && exitToJoinT < 0.99;
 
-  // Allow clicking Left/Right walls once intro settles and while gallery walls remain visible
-  const wallInteractionEnabled =
-    transitionProgress >= 0.98 &&
-    galleryShiftT < 0.55 &&
-    exitToJoinT < 0.1 &&
-    portalState === 'idle';
-
-  // Freeze gallery lift cleanly during portal entry so camera glides inside corridor
-  const effectiveGalleryShift = portalProgress > 0.01 ? 0 : galleryShiftT;
-
   // Gallery subtly arrives forward & upward during auto transition, then lifts cleanly (-76%)
   const galleryYPercent = prefersReducedMotion
     ? 0
-    : (1 - beliefEnterT) * 4 - effectiveGalleryShift * 76;
+    : (1 - beliefEnterT) * 4 - galleryShiftT * 76;
   const galleryScale = prefersReducedMotion ? 1 : 0.97 + 0.03 * beliefEnterT;
 
   // Black Belief section rises cleanly from bottom (0.36 -> 0.50)
@@ -130,12 +102,12 @@ export function BeliefSequence({
       ? 1
       : 0
     : smoothstep(0.48, 0.57, scrollProgress);
-  const studioSubT = prefersReducedMotion
+  const studioBodyOneT = prefersReducedMotion
     ? studioHeadT
     : smoothstep(0.52, 0.61, scrollProgress);
-  const studioBodyT = prefersReducedMotion
+  const studioBodyTwoT = prefersReducedMotion
     ? studioHeadT
-    : smoothstep(0.56, 0.66, scrollProgress);
+    : smoothstep(0.56, 0.65, scrollProgress);
 
   // Coordinated scroll-linked entrances for BTW7N SPACES (0.64 -> 0.81)
   const spacesHeadT = prefersReducedMotion
@@ -153,9 +125,8 @@ export function BeliefSequence({
   const flowTranslateY = prefersReducedMotion ? 0 : -flowScrollT * maxFlowShift;
 
   const galleryActive =
-    (transitionProgress > 0.005 && exitToJoinT < 0.96 && galleryShiftT < 0.99) ||
-    portalState !== 'idle';
-  const beliefActive = galleryShiftT > 0.02 && exitToJoinT < 0.95 && portalState === 'idle';
+    transitionProgress > 0.005 && exitToJoinT < 0.96 && galleryShiftT < 0.99;
+  const beliefActive = galleryShiftT > 0.02 && exitToJoinT < 0.95;
 
   return (
     <section
@@ -169,7 +140,7 @@ export function BeliefSequence({
       }}
       aria-hidden={!isRevealingOrVisible || exitToJoinT >= 0.95}
     >
-      {/* Upper 3D Architectural Gallery Corridor (Left Wall = CREATE, Right Wall = EXPERIENCES) */}
+      {/* Upper 3D Architectural Gallery Corridor */}
       <div
         className="belief-gallery-wrap"
         style={{
@@ -181,10 +152,6 @@ export function BeliefSequence({
           isActive={galleryActive}
           prefersReducedMotion={prefersReducedMotion}
           scrollProgress={scrollProgress}
-          interactionEnabled={wallInteractionEnabled}
-          activePortalWall={activePortalWall}
-          portalProgress={portalProgress}
-          onSelectWall={onSelectWall}
           onReady={onGalleryReady}
         />
       </div>
@@ -272,48 +239,34 @@ export function BeliefSequence({
               </h2>
             </div>
 
-            <p
-              className="belief-division__statement"
-              style={{
-                opacity: studioSubT,
-                transform: prefersReducedMotion
-                  ? 'none'
-                  : `translate3d(0, ${((1 - studioSubT) * 20).toFixed(2)}px, 0)`,
-              }}
-            >
-              A multidisciplinary creative studio providing creatives with the tools,
-              resources and spaces to bring their ideas to life.
-            </p>
-
-            <div
-              className="belief-division__body-row"
-              style={{
-                opacity: studioBodyT,
-                transform: prefersReducedMotion
-                  ? 'none'
-                  : `translate3d(0, ${((1 - studioBodyT) * 22).toFixed(2)}px, 0)`,
-              }}
-            >
-              <p className="belief-division__body">
-                We discover people across disciplines, map their creative languages and
-                bring together unconventional combinations of talent. We help them work,
-                collaborate and build faster, smarter and more freely, turning ideas into
-                original projects and meaningful human experiences.
+            <div className="belief-studio-copy">
+              <p
+                className="belief-division__statement"
+                style={{
+                  opacity: studioBodyOneT,
+                  transform: prefersReducedMotion
+                    ? 'none'
+                    : `translate3d(0, ${((1 - studioBodyOneT) * 20).toFixed(2)}px, 0)`,
+                }}
+              >
+                BTW7N Studios is launching a powerful suite of software tools designed to
+                help creatives work, collaborate, and build faster, smarter, and more
+                freely than ever before.
               </p>
 
-              <div className="belief-division__aside">
-                <ul className="belief-division__disciplines">
-                  {STUDIO_PILLARS.map((item) => (
-                    <li key={item} className="belief-division__discipline">
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-
-                <p className="belief-division__mantra">
-                  A PLACE TO MAKE THINGS HAPPEN.
-                </p>
-              </div>
+              <p
+                className="belief-division__body"
+                style={{
+                  opacity: studioBodyTwoT,
+                  transform: prefersReducedMotion
+                    ? 'none'
+                    : `translate3d(0, ${((1 - studioBodyTwoT) * 22).toFixed(2)}px, 0)`,
+                }}
+              >
+                Whether you&apos;re a designer, filmmaker, musician, developer, or in any
+                discipline or something in between, these tools are built to power your
+                process.
+              </p>
             </div>
           </section>
 

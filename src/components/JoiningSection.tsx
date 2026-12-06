@@ -36,7 +36,6 @@ export function JoiningSection({
   const [email, setEmail] = useState('');
   const [practice, setPractice] = useState('');
   const [explore, setExplore] = useState('');
-  const [consent, setConsent] = useState(false);
   const [honeypot, setHoneypot] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -80,10 +79,6 @@ export function JoiningSection({
       setError('tell us what you want to explore or why you want to connect.');
       return;
     }
-    if (!consent) {
-      setError('please confirm that we may store your note privately to reply.');
-      return;
-    }
 
     setSubmitting(true);
     try {
@@ -95,7 +90,7 @@ export function JoiningSection({
           email: trimmedEmail,
           practice: trimmedPractice,
           explore: trimmedExplore,
-          consent,
+          consent: true,
           company: honeypot,
         }),
       });
@@ -129,7 +124,6 @@ export function JoiningSection({
       setEmail('');
       setPractice('');
       setExplore('');
-      setConsent(false);
       setSubmitted(false);
     }
     setError(null);
@@ -251,19 +245,6 @@ export function JoiningSection({
               onChange={(e) => setExplore(e.target.value)}
             />
           </div>
-
-          <label className="form-consent">
-            <input
-              type="checkbox"
-              className="form-consent__checkbox"
-              checked={consent}
-              onChange={(e) => setConsent(e.target.checked)}
-            />
-            <span className="form-consent__text">
-              stored privately for studio review and reply only — never shared
-              publicly.
-            </span>
-          </label>
 
           {error && (
             <p className="form-error" role="status">

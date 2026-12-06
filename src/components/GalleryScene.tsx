@@ -3,17 +3,12 @@ import * as THREE from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { PointerOffset } from '../hooks/usePointerParallax';
 import { smoothstep } from '../utils/math';
-import type { WallDestination } from './WallPortalPage';
 
 interface GallerySceneProps {
   pointerOffset: PointerOffset;
   isActive: boolean;
   prefersReducedMotion: boolean;
   scrollProgress: number;
-  interactionEnabled: boolean;
-  activePortalWall: WallDestination | null;
-  portalProgress: number;
-  onSelectWall?: (wall: WallDestination) => void;
   onReady?: () => void;
 }
 
@@ -168,21 +163,12 @@ export function GalleryScene({
   isActive,
   prefersReducedMotion,
   scrollProgress,
-  interactionEnabled,
-  activePortalWall,
-  portalProgress,
-  onSelectWall,
   onReady,
 }: GallerySceneProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const pointerRef = useRef(pointerOffset);
   const scrollRef = useRef(scrollProgress);
   const isActiveRef = useRef(isActive);
-  const interactionEnabledRef = useRef(interactionEnabled);
-  const activePortalWallRef = useRef(activePortalWall);
-  const portalProgressRef = useRef(portalProgress);
-  const raycastHoverRef = useRef<WallDestination | null>(null);
-  const onSelectWallRef = useRef(onSelectWall);
   const onReadyRef = useRef(onReady);
   const startLoopRef = useRef<(() => void) | null>(null);
   const renderFrameRef = useRef<(() => void) | null>(null);
@@ -191,10 +177,6 @@ export function GalleryScene({
   pointerRef.current = pointerOffset;
   scrollRef.current = scrollProgress;
   isActiveRef.current = isActive;
-  interactionEnabledRef.current = interactionEnabled;
-  activePortalWallRef.current = activePortalWall;
-  portalProgressRef.current = portalProgress;
-  onSelectWallRef.current = onSelectWall;
   onReadyRef.current = onReady;
 
   useEffect(() => {
@@ -282,20 +264,19 @@ export function GalleryScene({
     floorOverlay.receiveShadow = true;
     scene.add(floorOverlay);
 
-    // 2. Crisp glowing white floor perimeter strips (separate mats for wall hover accent)
+    // 2. Crisp glowing white floor perimeter strips
     const stripGeo = track(new THREE.BoxGeometry(0.032, 0.016, corridorDepth));
-    const leftStripMat = track(new THREE.MeshBasicMaterial({ color: 0xf5f5f3 }));
-    const rightStripMat = track(new THREE.MeshBasicMaterial({ color: 0xf5f5f3 }));
-    const leftStrip = new THREE.Mesh(stripGeo, leftStripMat);
+    const stripMat = track(new THREE.MeshBasicMaterial({ color: 0xf5f5f3 }));
+    const leftStrip = new THREE.Mesh(stripGeo, stripMat);
     leftStrip.position.set(-corridorWidth / 2 + 0.04, 0.012, centerZ);
     scene.add(leftStrip);
 
-    const rightStrip = new THREE.Mesh(stripGeo, rightStripMat);
+    const rightStrip = new THREE.Mesh(stripGeo, stripMat);
     rightStrip.position.set(corridorWidth / 2 - 0.04, 0.012, centerZ);
     scene.add(rightStrip);
 
-    // 3. Smooth Linear-Washed Interactive Side Walls with Monumental Wall Typography
-    // LEFT WALL = CREATE | RIGHT WALL = EXPERIENCES
+    // 3. Smooth Linear-Washed Side Walls with Visual Wall Typography
+    // LEFT WALL = CREATE | RIGHT WALL = EXPERIENCES (non-interactive visual gallery walls)
     const leftWallTex = track(createWallTypographyTexture('CREATE', 'left'));
     const rightWallTex = track(createWallTypographyTexture('EXPERIENCES', 'right'));
     const wallGeo = track(new THREE.PlaneGeometry(corridorDepth, corridorHeight));
@@ -304,9 +285,6 @@ export function GalleryScene({
       new THREE.MeshStandardMaterial({
         map: leftWallTex,
         color: 0xd8d8d6,
-        emissive: new THREE.Color(0xffffff),
-        emissiveMap: leftWallTex,
-        emissiveIntensity: 0,
         roughness: 0.92,
         metalness: 0.02,
       }),
@@ -316,9 +294,6 @@ export function GalleryScene({
       new THREE.MeshStandardMaterial({
         map: rightWallTex,
         color: 0xd8d8d6,
-        emissive: new THREE.Color(0xffffff),
-        emissiveMap: rightWallTex,
-        emissiveIntensity: 0,
         roughness: 0.92,
         metalness: 0.02,
       }),
@@ -328,14 +303,12 @@ export function GalleryScene({
     leftWall.rotation.y = Math.PI / 2;
     leftWall.position.set(-corridorWidth / 2, corridorHeight / 2, centerZ);
     leftWall.receiveShadow = true;
-    leftWall.userData.wallDestination = 'create';
     scene.add(leftWall);
 
     const rightWall = new THREE.Mesh(wallGeo, rightWallMat);
     rightWall.rotation.y = -Math.PI / 2;
     rightWall.position.set(corridorWidth / 2, corridorHeight / 2, centerZ);
     rightWall.receiveShadow = true;
-    rightWall.userData.wallDestination = 'experiences';
     scene.add(rightWall);
 
     const ceilingGeo = track(new THREE.PlaneGeometry(corridorWidth, corridorDepth));
@@ -575,86 +548,10 @@ export function GalleryScene({
     };
     window.addEventListener('resize', handleResize);
 
-    // 3D Raycasting on Left/Right Walls (occluded cleanly by screen, rig & stools)
-    const raycaster = new THREE.Raycaster();
-    const ndcPointer = new THREE.Vector2();
-    const raycastTargets: THREE.Object3D[] = [
-      leftWall,
-      rightWall,
-      frameGroup,
-      rigGroup,
-      stoolGroup,
-    ];
-
-    const pickWallAtEvent = (clientX: number, clientY: number): WallDestination | null => {
-      if (!interactionEnabledRef.current) return null;
-      const rect = renderer.domElement.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return null;
-
-      ndcPointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-      ndcPointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-      raycaster.setFromCamera(ndcPointer, camera);
-
-      const hits = raycaster.intersectObjects(raycastTargets, true);
-      if (hits.length === 0) return null;
-
-      // Closest hit determines whether visitor is pointing at an exposed wall
-      const firstHit = hits[0].object;
-      const dest = firstHit.userData.wallDestination as WallDestination | undefined;
-      return dest === 'experiences' || dest === 'create' ? dest : null;
-    };
-
-    let downPos: { x: number; y: number; wall: WallDestination | null } | null = null;
-
-    const handlePointerMove = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return;
-      const hitWall = pickWallAtEvent(e.clientX, e.clientY);
-      renderer.domElement.style.cursor = hitWall ? 'pointer' : '';
-      raycastHoverRef.current = hitWall;
-    };
-
-    const handlePointerLeave = () => {
-      raycastHoverRef.current = null;
-      renderer.domElement.style.cursor = '';
-    };
-
-    const handlePointerDown = (e: PointerEvent) => {
-      if (!interactionEnabledRef.current) return;
-      const hitWall = pickWallAtEvent(e.clientX, e.clientY);
-      downPos = { x: e.clientX, y: e.clientY, wall: hitWall };
-    };
-
-    const handlePointerUp = (e: PointerEvent) => {
-      if (!downPos || !interactionEnabledRef.current) {
-        downPos = null;
-        return;
-      }
-      const dx = e.clientX - downPos.x;
-      const dy = e.clientY - downPos.y;
-      const moved = Math.hypot(dx, dy);
-      const releaseWall = pickWallAtEvent(e.clientX, e.clientY);
-      if (moved < 9 && releaseWall && releaseWall === downPos.wall) {
-        onSelectWallRef.current?.(releaseWall);
-      }
-      downPos = null;
-    };
-
-    renderer.domElement.addEventListener('pointermove', handlePointerMove);
-    renderer.domElement.addEventListener('pointerleave', handlePointerLeave);
-    renderer.domElement.addEventListener('pointerdown', handlePointerDown);
-    renderer.domElement.addEventListener('pointerup', handlePointerUp);
-
-    // Scroll-driven camera descent + smooth camera-into-wall portal transition
+    // Scroll-driven camera descent: high overhead (0.00) -> symmetrical eye-level (0.36)
     let rafId: number | null = null;
     let currentCamX = 0;
     let currentLookX = 0;
-    let leftIntensity = 0;
-    let rightIntensity = 0;
-
-    const baseWallColor = new THREE.Color(0xd8d8d6);
-    const hoverWallColor = new THREE.Color(0xf2f2f0);
-    const dimmedWallColor = new THREE.Color(0xaeadac);
-    const portalDeepColor = new THREE.Color(0x09090b);
 
     const render = () => {
       const s = scrollRef.current;
@@ -663,81 +560,19 @@ export function GalleryScene({
       // Gentle continuation push as gallery lifts to reveal black Belief panel
       const scrollPush = prefersReducedMotion ? 0 : smoothstep(0.36, 0.62, s);
 
-      const portalWall = activePortalWallRef.current;
-      const portalT = portalWall ? smoothstep(0, 1, portalProgressRef.current) : 0;
-
-      const targetCamX =
-        prefersReducedMotion || portalT > 0.01 ? 0 : pointerRef.current.x * 0.28;
-      const targetLookX =
-        prefersReducedMotion || portalT > 0.01 ? 0 : pointerRef.current.x * 0.14;
+      const targetCamX = prefersReducedMotion ? 0 : pointerRef.current.x * 0.28;
+      const targetLookX = prefersReducedMotion ? 0 : pointerRef.current.x * 0.14;
       currentCamX += (targetCamX - currentCamX) * 0.08;
       currentLookX += (targetLookX - currentLookX) * 0.08;
 
-      // Overhead tilt (VIDEO 2 00:00) -> centered corridor eye-level (VIDEO 2 00:09)
+      // Overhead tilt -> centered corridor eye-level
       const baseCamY = 6.85 + (1.58 - 6.85) * descentT - scrollPush * 0.16;
       const baseCamZ = -2.5 + (3.8 - -2.5) * descentT - scrollPush * 0.65;
       const baseLookY = -0.2 + (1.72 - -0.2) * descentT;
       const baseLookZ = -9.2 + (-13.95 - -9.2) * descentT;
 
-      if (portalWall && portalT > 0.001) {
-        // Left Wall = Create (dir = -1), Right Wall = Experiences (dir = +1)
-        const dir = portalWall === 'experiences' ? 1 : -1;
-        const moveT = smoothstep(0, 0.85, portalT);
-        const camX = currentCamX + (dir * 3.92 - currentCamX) * moveT;
-        const camY = baseCamY + (1.85 - baseCamY) * moveT;
-        const camZ = baseCamZ + (-4.8 - baseCamZ) * moveT;
-        const lookX = currentLookX + (dir * 12.0 - currentLookX) * moveT;
-        const lookY = baseLookY + (1.92 - baseLookY) * moveT;
-        const lookZ = baseLookZ + (-5.6 - baseLookZ) * moveT;
-
-        const targetFov = 48 + 10 * moveT;
-        if (Math.abs(camera.fov - targetFov) > 0.05) {
-          camera.fov = targetFov;
-          camera.updateProjectionMatrix();
-        }
-        camera.position.set(camX, camY, camZ);
-        camera.lookAt(lookX, lookY, lookZ);
-      } else {
-        if (Math.abs(camera.fov - 48) > 0.05) {
-          camera.fov = 48;
-          camera.updateProjectionMatrix();
-        }
-        camera.position.set(currentCamX, baseCamY, baseCamZ);
-        camera.lookAt(currentLookX, baseLookY, baseLookZ);
-      }
-
-      // Synchronized wall hover feedback & portal transformation
-      const activeHover =
-        portalWall ?? (interactionEnabledRef.current ? raycastHoverRef.current : null);
-
-      const targetLeft = activeHover === 'create' ? 1 : 0;
-      const targetRight = activeHover === 'experiences' ? 1 : 0;
-      leftIntensity += (targetLeft - leftIntensity) * (prefersReducedMotion ? 1 : 0.14);
-      rightIntensity += (targetRight - rightIntensity) * (prefersReducedMotion ? 1 : 0.14);
-
-      leftWallMat.color.copy(baseWallColor);
-      rightWallMat.color.copy(baseWallColor);
-
-      if (leftIntensity > 0.01) {
-        leftWallMat.color.lerp(hoverWallColor, leftIntensity);
-        rightWallMat.color.lerp(dimmedWallColor, leftIntensity * 0.72);
-      } else if (rightIntensity > 0.01) {
-        rightWallMat.color.lerp(hoverWallColor, rightIntensity);
-        leftWallMat.color.lerp(dimmedWallColor, rightIntensity * 0.72);
-      }
-
-      leftWallMat.emissiveIntensity = leftIntensity * 0.095;
-      rightWallMat.emissiveIntensity = rightIntensity * 0.095;
-      leftStripMat.color.setHex(leftIntensity > 0.25 ? 0xffffff : 0xededeb);
-      rightStripMat.color.setHex(rightIntensity > 0.25 ? 0xffffff : 0xededeb);
-
-      // Deepen chosen wall face into destination canvas as camera crosses threshold
-      if (portalWall && portalT > 0.36) {
-        const wallDarkT = smoothstep(0.36, 0.9, portalT);
-        const targetMat = portalWall === 'create' ? leftWallMat : rightWallMat;
-        targetMat.color.lerp(portalDeepColor, wallDarkT);
-        targetMat.emissiveIntensity *= 1 - wallDarkT;
-      }
+      camera.position.set(currentCamX, baseCamY, baseCamZ);
+      camera.lookAt(currentLookX, baseLookY, baseLookZ);
 
       renderer.render(scene, camera);
     };
@@ -786,10 +621,6 @@ export function GalleryScene({
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', handleResize);
       document.removeEventListener('visibilitychange', onVisibilityChange);
-      renderer.domElement.removeEventListener('pointermove', handlePointerMove);
-      renderer.domElement.removeEventListener('pointerleave', handlePointerLeave);
-      renderer.domElement.removeEventListener('pointerdown', handlePointerDown);
-      renderer.domElement.removeEventListener('pointerup', handlePointerUp);
 
       for (const item of disposables) {
         item.dispose();
@@ -807,14 +638,7 @@ export function GalleryScene({
     if (isActive && !prefersReducedMotion && !document.hidden) {
       startLoopRef.current?.();
     }
-  }, [
-    isActive,
-    prefersReducedMotion,
-    scrollProgress,
-    portalProgress,
-    activePortalWall,
-    interactionEnabled,
-  ]);
+  }, [isActive, prefersReducedMotion, scrollProgress]);
 
   if (webglUnavailable) {
     return <div className="gallery-fallback" aria-hidden="true" />;
