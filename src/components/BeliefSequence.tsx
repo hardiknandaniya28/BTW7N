@@ -20,28 +20,32 @@ export function BeliefSequence({
   pointerOffset,
   prefersReducedMotion,
 }: BeliefSequenceProps) {
-  // Belief gallery appears only once visitor scrolls down from the original Homepage
-  const beliefEnterT = smoothstep(0.12, 0.28, scrollProgress);
-  // Gallery upper shift (0.42 -> 0.62): leaves upper gallery strip at top while black Belief rises
-  const galleryShiftT = smoothstep(0.42, 0.62, scrollProgress);
+  // Overlapping coordinated entrance (0.01 -> 0.26) as Homepage exits (0.015 -> 0.34)
+  const beliefEnterT = smoothstep(0.01, 0.26, scrollProgress);
+  // Gallery upper shift (0.30 -> 0.56): begins smoothly as gallery settles, lifting into top strip
+  const galleryShiftT = smoothstep(0.30, 0.56, scrollProgress);
   // Final dissolve into Part Two (Join Us)
-  const exitToJoinT = smoothstep(0.75, 0.82, scrollProgress);
+  const exitToJoinT = smoothstep(0.74, 0.83, scrollProgress);
 
   const sectionOpacity = beliefEnterT * (1 - exitToJoinT);
   const isVisible = sectionOpacity > 0.002;
 
-  // Black Belief section rises cleanly from bottom (0.42 -> 0.62), matching 00:13 -> 00:17
+  // Gallery subtly arrives forward & upward (0.01 -> 0.26), then lifts cleanly (-76%)
+  const galleryYPercent = prefersReducedMotion
+    ? 0
+    : (1 - beliefEnterT) * 5 - galleryShiftT * 76;
+  const galleryScale = prefersReducedMotion ? 1 : 0.965 + 0.035 * beliefEnterT;
+
+  // Black Belief section rises cleanly from bottom (0.30 -> 0.56)
   const curtainYPercent = prefersReducedMotion ? 0 : (1 - galleryShiftT) * 100;
-  const galleryYPercent = prefersReducedMotion ? 0 : -galleryShiftT * 76;
 
-  // Distorted character assembly scrubs continuously with scroll (0.46 -> 0.65)
+  // Distorted character assembly begins during gallery-to-panel transition (0.34 -> 0.60)
   // and cleanly reverses when scrolling backwards
-  const assemblyProgress = smoothstep(0.46, 0.65, scrollProgress);
-  const labelAndSummaryT = smoothstep(0.56, 0.68, scrollProgress);
+  const assemblyProgress = smoothstep(0.34, 0.60, scrollProgress);
+  // Label & supporting definition appear after main headline starts settling (0.48 -> 0.66)
+  const labelAndSummaryT = smoothstep(0.48, 0.66, scrollProgress);
 
-  const hasEntered = scrollProgress >= 0.12;
-  const shouldResetSweep = scrollProgress < 0.03;
-  const galleryActive = hasEntered && exitToJoinT < 0.96 && galleryShiftT < 0.99;
+  const galleryActive = isVisible && exitToJoinT < 0.97 && galleryShiftT < 0.995;
   const beliefActive = galleryShiftT > 0.02 && exitToJoinT < 0.95;
 
   return (
@@ -59,14 +63,12 @@ export function BeliefSequence({
       <div
         className="belief-gallery-wrap"
         style={{
-          transform: `translate3d(0, ${galleryYPercent.toFixed(2)}%, 0)`,
+          transform: `translate3d(0, ${galleryYPercent.toFixed(2)}%, 0) scale(${galleryScale.toFixed(4)})`,
         }}
       >
         <GalleryScene
           pointerOffset={pointerOffset}
           isActive={galleryActive}
-          hasEntered={hasEntered}
-          shouldResetSweep={shouldResetSweep}
           prefersReducedMotion={prefersReducedMotion}
           scrollProgress={scrollProgress}
         />

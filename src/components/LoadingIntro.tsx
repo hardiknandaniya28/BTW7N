@@ -208,11 +208,11 @@ export function LoadingIntro({
     };
   }, [prefersReducedMotion, onIntroSettled]);
 
-  // Scroll-linked progression: 0 -> 1 as user scrolls from Hero into Belief
-  const heroTransitionT = smoothstep(0.02, 0.36, scrollProgress);
-  const heroFadeT = smoothstep(0.14, 0.38, scrollProgress);
+  // Scroll-linked progression: 0 -> 1 on one coordinated timeline into Belief Gallery
+  const heroTransitionT = smoothstep(0.015, 0.34, scrollProgress);
+  const heroFadeT = smoothstep(0.06, 0.34, scrollProgress);
 
-  const isScrollingHero = scrollProgress > 0.015;
+  const isScrollingHero = scrollProgress > 0.012;
   const activeBrandText = isScrollingHero || introFinished ? 'BTW7N' : brandText;
   const activeBrandExpanded = isScrollingHero || introFinished ? false : brandExpanded;
 
@@ -224,7 +224,7 @@ export function LoadingIntro({
   const heroLayerStyle: CSSProperties = {
     transform: prefersReducedMotion
       ? 'none'
-      : `translate3d(0, ${(-heroTransitionT * 34).toFixed(2)}vh, 0)`,
+      : `translate3d(0, ${(-heroTransitionT * 46).toFixed(2)}vh, 0)`,
     opacity: 1 - heroFadeT,
     visibility: heroFadeT >= 0.995 ? 'hidden' : 'visible',
   };

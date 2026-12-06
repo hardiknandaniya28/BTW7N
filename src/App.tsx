@@ -47,19 +47,19 @@ export function App() {
     });
   };
 
-  const showHeroCue = heroSettled && scrollProgress < 0.08;
+  const showHeroCue = heroSettled && scrollProgress < 0.06;
   const showReturnCue = scrollProgress > 0.9 && !isFormOpen;
 
   const phaseLabel =
-    scrollProgress < 0.14
+    scrollProgress < 0.10
       ? '00 / index'
-      : scrollProgress < 0.8
+      : scrollProgress < 0.78
         ? '01 / belief'
         : '02 / open';
 
   // Keep dark canvas across Homepage + Belief gallery, then restore Day/Night for Join Us
-  const isDarkHeroOrBelief = scrollProgress < 0.8;
-  const hideHeaderMeta = scrollProgress < 0.14 || (isFormOpen && isMobile);
+  const isDarkHeroOrBelief = scrollProgress < 0.78;
+  const hideHeaderMeta = scrollProgress < 0.08 || (isFormOpen && isMobile);
 
   return (
     <main className="canvas-track" ref={trackRef}>
@@ -169,7 +169,7 @@ export function App() {
           <button
             type="button"
             className="canvas-cue canvas-cue--hero"
-            onClick={() => scrollToProgress(0.35)}
+            onClick={() => scrollToProgress(0.30)}
             aria-label="scroll to belief"
           >
             scroll ↓

@@ -7,8 +7,6 @@ import { smoothstep } from '../utils/math';
 interface GallerySceneProps {
   pointerOffset: PointerOffset;
   isActive: boolean;
-  hasEntered: boolean;
-  shouldResetSweep: boolean;
   prefersReducedMotion: boolean;
   scrollProgress: number;
 }
@@ -169,8 +167,6 @@ function createFloorTileTexture(): THREE.CanvasTexture {
 export function GalleryScene({
   pointerOffset,
   isActive,
-  hasEntered,
-  shouldResetSweep,
   prefersReducedMotion,
   scrollProgress,
 }: GallerySceneProps) {
@@ -178,19 +174,13 @@ export function GalleryScene({
   const pointerRef = useRef(pointerOffset);
   const scrollRef = useRef(scrollProgress);
   const isActiveRef = useRef(isActive);
-  const sweepStartMsRef = useRef<number | null>(hasEntered ? performance.now() : null);
   const startLoopRef = useRef<(() => void) | null>(null);
+  const renderFrameRef = useRef<(() => void) | null>(null);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
 
   pointerRef.current = pointerOffset;
   scrollRef.current = scrollProgress;
   isActiveRef.current = isActive;
-
-  if (shouldResetSweep) {
-    sweepStartMsRef.current = null;
-  } else if (hasEntered && sweepStartMsRef.current === null) {
-    sweepStartMsRef.current = performance.now();
-  }
 
   useEffect(() => {
     const container = mountRef.current;
@@ -461,35 +451,28 @@ export function GalleryScene({
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(w, h);
       reflector.getRenderTarget().setSize(Math.min(w, 1024), Math.min(h, 1024));
-      render(performance.now());
+      render();
     };
     window.addEventListener('resize', handleResize);
 
-    // Opening overhead-to-corridor camera sweep (starts when entering Belief from Homepage)
-    const introDurationSec = 4.2;
+    // Coordinated scroll-linked overhead-to-corridor camera travel
     let rafId: number | null = null;
     let currentCamX = 0;
     let currentLookX = 0;
 
-    const easeOutCubic = (x: number) => 1 - Math.pow(1 - x, 3);
-
-    const render = (nowMs: number) => {
-      const sweepStart = sweepStartMsRef.current;
-      const introT = prefersReducedMotion
-        ? 1
-        : sweepStart === null
-          ? 0
-          : easeOutCubic(Math.min(1, Math.max(0, (nowMs - sweepStart) / 1000) / introDurationSec));
+    const render = () => {
+      const s = scrollRef.current;
+      const introT = prefersReducedMotion ? 1 : smoothstep(0.015, 0.38, s);
 
       // Subtle scroll push enhances depth as gallery lifts into top bar
-      const scrollPush = smoothstep(0.36, 0.62, scrollRef.current);
+      const scrollPush = prefersReducedMotion ? 0 : smoothstep(0.30, 0.56, s);
 
       const targetCamX = prefersReducedMotion ? 0 : pointerRef.current.x * 0.28;
       const targetLookX = prefersReducedMotion ? 0 : pointerRef.current.x * 0.14;
-      currentCamX += (targetCamX - currentCamX) * 0.06;
-      currentLookX += (targetLookX - currentLookX) * 0.06;
+      currentCamX += (targetCamX - currentCamX) * 0.08;
+      currentLookX += (targetLookX - currentLookX) * 0.08;
 
-      // Overhead tilt (00:00) -> centered symmetrical corridor eye-level (00:06)
+      // Overhead tilt -> centered symmetrical corridor eye-level
       const camY = 3.92 + (1.72 - 3.92) * introT - scrollPush * 0.22;
       const camZ = 1.45 + (2.8 - 1.45) * introT - scrollPush * 0.8;
       const lookY = -0.85 + (1.68 - -0.85) * introT;
@@ -501,18 +484,19 @@ export function GalleryScene({
       renderer.render(scene, camera);
     };
 
-    render(performance.now());
+    renderFrameRef.current = render;
+    render();
 
     const startLoop = () => {
       if (rafId !== null || document.hidden || !isActiveRef.current || prefersReducedMotion) {
         return;
       }
-      const loop = (now: number) => {
+      const loop = () => {
         if (document.hidden || !isActiveRef.current) {
           rafId = null;
           return;
         }
-        render(now);
+        render();
         rafId = window.requestAnimationFrame(loop);
       };
       rafId = window.requestAnimationFrame(loop);
@@ -532,6 +516,7 @@ export function GalleryScene({
 
     return () => {
       startLoopRef.current = null;
+      renderFrameRef.current = null;
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', handleResize);
       document.removeEventListener('visibilitychange', onVisibilityChange);
@@ -548,10 +533,11 @@ export function GalleryScene({
   }, [prefersReducedMotion]);
 
   useEffect(() => {
+    renderFrameRef.current?.();
     if (isActive && !prefersReducedMotion && !document.hidden) {
       startLoopRef.current?.();
     }
-  }, [isActive, prefersReducedMotion]);
+  }, [isActive, prefersReducedMotion, scrollProgress]);
 
   if (webglUnavailable) {
     return <div className="gallery-fallback" aria-hidden="true" />;
