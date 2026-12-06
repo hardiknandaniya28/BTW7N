@@ -64,13 +64,14 @@ export function WallPortalPage({
     : smoothstep(0.62, 1, portalProgress);
 
   const hiddenEdge = (1 - expandT) * 100;
+  // Left wall (Create) expands from left -> right; Right wall (Experiences) from right -> left
   const clipPath =
     destination === 'create'
-      ? `inset(0% 0% 0% ${hiddenEdge.toFixed(2)}%)`
-      : `inset(0% ${hiddenEdge.toFixed(2)}% 0% 0%)`;
+      ? `inset(0% ${hiddenEdge.toFixed(2)}% 0% 0%)`
+      : `inset(0% 0% 0% ${hiddenEdge.toFixed(2)}%)`;
 
   const isInteractive = portalState === 'open';
-  const shiftDirection = destination === 'create' ? 1 : -1;
+  const shiftDirection = destination === 'create' ? -1 : 1;
   const contentTranslateX = prefersReducedMotion ? 0 : (1 - contentRevealT) * 28 * shiftDirection;
 
   return (
@@ -103,11 +104,11 @@ export function WallPortalPage({
           <button
             type="button"
             className={`wall-topbar__tab ${
-              destination === 'experiences' ? 'wall-topbar__tab--active' : ''
+              destination === 'create' ? 'wall-topbar__tab--active' : ''
             }`}
-            onClick={() => onSwitchDestination('experiences')}
+            onClick={() => onSwitchDestination('create')}
           >
-            EXPERIENCES
+            CREATE
           </button>
           <span className="wall-topbar__dot" aria-hidden="true">
             ·
@@ -115,11 +116,11 @@ export function WallPortalPage({
           <button
             type="button"
             className={`wall-topbar__tab ${
-              destination === 'create' ? 'wall-topbar__tab--active' : ''
+              destination === 'experiences' ? 'wall-topbar__tab--active' : ''
             }`}
-            onClick={() => onSwitchDestination('create')}
+            onClick={() => onSwitchDestination('experiences')}
           >
-            CREATE
+            EXPERIENCES
           </button>
           <button
             type="button"

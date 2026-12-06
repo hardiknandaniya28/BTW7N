@@ -285,7 +285,6 @@ export function App() {
           scrollProgress={scrollProgress}
           transitionProgress={effectiveTransition}
           pointerOffset={pointerOffset}
-          isMobile={isMobile}
           prefersReducedMotion={prefersReducedMotion}
           activePortalWall={portalDestination}
           portalProgress={portalProgress}

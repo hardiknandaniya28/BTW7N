@@ -13,8 +13,6 @@ interface GallerySceneProps {
   interactionEnabled: boolean;
   activePortalWall: WallDestination | null;
   portalProgress: number;
-  externalHoverWall: WallDestination | null;
-  onHoverWallChange?: (wall: WallDestination | null, pos: { x: number; y: number } | null) => void;
   onSelectWall?: (wall: WallDestination) => void;
   onReady?: () => void;
 }
@@ -60,28 +58,65 @@ function createScreenBrandTexture(): THREE.CanvasTexture {
 }
 
 /**
- * Generates a smooth vertical wall-wash texture fading from dark ceiling shadow
- * at the top down to diffused illuminated architectural plaster toward the floor.
+ * Generates an architectural wall-wash texture with monumental supergraphic
+ * typography rendered directly into the 3D wall surface perspective.
  */
-function createWallWashTexture(): THREE.CanvasTexture {
+function createWallTypographyTexture(
+  label: 'CREATE' | 'EXPERIENCES',
+  side: 'left' | 'right',
+): THREE.CanvasTexture {
+  const W = 4096;
+  const H = 1024;
   const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 512;
+  canvas.width = W;
+  canvas.height = H;
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    const grad = ctx.createLinearGradient(0, 0, 0, 512);
+    // Smooth dark ceiling shadow to luminous gallery wall gradient
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
     grad.addColorStop(0, '#09090b');
     grad.addColorStop(0.24, '#1b1b1f');
     grad.addColorStop(0.52, '#646569');
     grad.addColorStop(0.84, '#b8b9bd');
     grad.addColorStop(1, '#cecfd2');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 256, 512);
+    ctx.fillRect(0, 0, W, H);
+
+    // Visible corridor wall window: z in [-14.2, -3.2], y in [0.42, 4.05]
+    const uStart = side === 'left' ? 0.469 : 0.108;
+    const uEnd = side === 'left' ? 0.892 : 0.531;
+    const vTop = 0.467;
+    const vBottom = 0.945;
+
+    const boxX = uStart * W;
+    const boxW = (uEnd - uStart) * W;
+    const boxY = vTop * H;
+    const boxH = (vBottom - vTop) * H;
+
+    const baseFontPx = 360;
+    ctx.font = `700 ${baseFontPx}px "Inter", "Helvetica Neue", Arial, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    const metrics = ctx.measureText(label);
+    const measuredHeight =
+      (metrics.actualBoundingBoxAscent || baseFontPx * 0.72) +
+      (metrics.actualBoundingBoxDescent || 0);
+    const scaleX = (boxW * 0.95) / Math.max(1, metrics.width);
+    const scaleY = (boxH * 0.9) / Math.max(1, measuredHeight);
+
+    ctx.save();
+    ctx.translate(boxX + boxW / 2, boxY + boxH / 2);
+    ctx.scale(scaleX, scaleY);
+    ctx.fillStyle = 'rgba(11, 11, 13, 0.88)';
+    ctx.fillText(label, 0, 0);
+    ctx.restore();
   }
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
   return texture;
 }
 
@@ -136,8 +171,6 @@ export function GalleryScene({
   interactionEnabled,
   activePortalWall,
   portalProgress,
-  externalHoverWall,
-  onHoverWallChange,
   onSelectWall,
   onReady,
 }: GallerySceneProps) {
@@ -148,9 +181,7 @@ export function GalleryScene({
   const interactionEnabledRef = useRef(interactionEnabled);
   const activePortalWallRef = useRef(activePortalWall);
   const portalProgressRef = useRef(portalProgress);
-  const externalHoverRef = useRef(externalHoverWall);
   const raycastHoverRef = useRef<WallDestination | null>(null);
-  const onHoverWallChangeRef = useRef(onHoverWallChange);
   const onSelectWallRef = useRef(onSelectWall);
   const onReadyRef = useRef(onReady);
   const startLoopRef = useRef<(() => void) | null>(null);
@@ -163,8 +194,6 @@ export function GalleryScene({
   interactionEnabledRef.current = interactionEnabled;
   activePortalWallRef.current = activePortalWall;
   portalProgressRef.current = portalProgress;
-  externalHoverRef.current = externalHoverWall;
-  onHoverWallChangeRef.current = onHoverWallChange;
   onSelectWallRef.current = onSelectWall;
   onReadyRef.current = onReady;
 
@@ -203,6 +232,7 @@ export function GalleryScene({
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
+    renderer.domElement.style.touchAction = 'pan-y';
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -264,16 +294,18 @@ export function GalleryScene({
     rightStrip.position.set(corridorWidth / 2 - 0.04, 0.012, centerZ);
     scene.add(rightStrip);
 
-    // 3. Smooth Linear-Washed Interactive Side Walls & Dark Ceiling / Back Wall
-    const wallWashTexture = track(createWallWashTexture());
+    // 3. Smooth Linear-Washed Interactive Side Walls with Monumental Wall Typography
+    // LEFT WALL = CREATE | RIGHT WALL = EXPERIENCES
+    const leftWallTex = track(createWallTypographyTexture('CREATE', 'left'));
+    const rightWallTex = track(createWallTypographyTexture('EXPERIENCES', 'right'));
     const wallGeo = track(new THREE.PlaneGeometry(corridorDepth, corridorHeight));
 
     const leftWallMat = track(
       new THREE.MeshStandardMaterial({
-        map: wallWashTexture,
+        map: leftWallTex,
         color: 0xd8d8d6,
         emissive: new THREE.Color(0xffffff),
-        emissiveMap: wallWashTexture,
+        emissiveMap: leftWallTex,
         emissiveIntensity: 0,
         roughness: 0.92,
         metalness: 0.02,
@@ -282,10 +314,10 @@ export function GalleryScene({
 
     const rightWallMat = track(
       new THREE.MeshStandardMaterial({
-        map: wallWashTexture,
+        map: rightWallTex,
         color: 0xd8d8d6,
         emissive: new THREE.Color(0xffffff),
-        emissiveMap: wallWashTexture,
+        emissiveMap: rightWallTex,
         emissiveIntensity: 0,
         roughness: 0.92,
         metalness: 0.02,
@@ -296,14 +328,14 @@ export function GalleryScene({
     leftWall.rotation.y = Math.PI / 2;
     leftWall.position.set(-corridorWidth / 2, corridorHeight / 2, centerZ);
     leftWall.receiveShadow = true;
-    leftWall.userData.wallDestination = 'experiences';
+    leftWall.userData.wallDestination = 'create';
     scene.add(leftWall);
 
     const rightWall = new THREE.Mesh(wallGeo, rightWallMat);
     rightWall.rotation.y = -Math.PI / 2;
     rightWall.position.set(corridorWidth / 2, corridorHeight / 2, centerZ);
     rightWall.receiveShadow = true;
-    rightWall.userData.wallDestination = 'create';
+    rightWall.userData.wallDestination = 'experiences';
     scene.add(rightWall);
 
     const ceilingGeo = track(new THREE.PlaneGeometry(corridorWidth, corridorDepth));
@@ -578,20 +610,11 @@ export function GalleryScene({
       if (e.pointerType === 'touch') return;
       const hitWall = pickWallAtEvent(e.clientX, e.clientY);
       renderer.domElement.style.cursor = hitWall ? 'pointer' : '';
-      if (hitWall !== raycastHoverRef.current || hitWall !== null) {
-        raycastHoverRef.current = hitWall;
-        onHoverWallChangeRef.current?.(
-          hitWall,
-          hitWall ? { x: e.clientX, y: e.clientY } : null,
-        );
-      }
+      raycastHoverRef.current = hitWall;
     };
 
     const handlePointerLeave = () => {
-      if (raycastHoverRef.current !== null) {
-        raycastHoverRef.current = null;
-        onHoverWallChangeRef.current?.(null, null);
-      }
+      raycastHoverRef.current = null;
       renderer.domElement.style.cursor = '';
     };
 
@@ -657,7 +680,8 @@ export function GalleryScene({
       const baseLookZ = -9.2 + (-13.95 - -9.2) * descentT;
 
       if (portalWall && portalT > 0.001) {
-        const dir = portalWall === 'create' ? 1 : -1;
+        // Left Wall = Create (dir = -1), Right Wall = Experiences (dir = +1)
+        const dir = portalWall === 'experiences' ? 1 : -1;
         const moveT = smoothstep(0, 0.85, portalT);
         const camX = currentCamX + (dir * 3.92 - currentCamX) * moveT;
         const camY = baseCamY + (1.85 - baseCamY) * moveT;
@@ -684,13 +708,10 @@ export function GalleryScene({
 
       // Synchronized wall hover feedback & portal transformation
       const activeHover =
-        portalWall ??
-        (interactionEnabledRef.current
-          ? externalHoverRef.current ?? raycastHoverRef.current
-          : null);
+        portalWall ?? (interactionEnabledRef.current ? raycastHoverRef.current : null);
 
-      const targetLeft = activeHover === 'experiences' ? 1 : 0;
-      const targetRight = activeHover === 'create' ? 1 : 0;
+      const targetLeft = activeHover === 'create' ? 1 : 0;
+      const targetRight = activeHover === 'experiences' ? 1 : 0;
       leftIntensity += (targetLeft - leftIntensity) * (prefersReducedMotion ? 1 : 0.14);
       rightIntensity += (targetRight - rightIntensity) * (prefersReducedMotion ? 1 : 0.14);
 
@@ -705,15 +726,15 @@ export function GalleryScene({
         leftWallMat.color.lerp(dimmedWallColor, rightIntensity * 0.72);
       }
 
-      leftWallMat.emissiveIntensity = leftIntensity * 0.085;
-      rightWallMat.emissiveIntensity = rightIntensity * 0.085;
+      leftWallMat.emissiveIntensity = leftIntensity * 0.095;
+      rightWallMat.emissiveIntensity = rightIntensity * 0.095;
       leftStripMat.color.setHex(leftIntensity > 0.25 ? 0xffffff : 0xededeb);
       rightStripMat.color.setHex(rightIntensity > 0.25 ? 0xffffff : 0xededeb);
 
       // Deepen chosen wall face into destination canvas as camera crosses threshold
       if (portalWall && portalT > 0.36) {
         const wallDarkT = smoothstep(0.36, 0.9, portalT);
-        const targetMat = portalWall === 'create' ? rightWallMat : leftWallMat;
+        const targetMat = portalWall === 'create' ? leftWallMat : rightWallMat;
         targetMat.color.lerp(portalDeepColor, wallDarkT);
         targetMat.emissiveIntensity *= 1 - wallDarkT;
       }
@@ -792,7 +813,6 @@ export function GalleryScene({
     scrollProgress,
     portalProgress,
     activePortalWall,
-    externalHoverWall,
     interactionEnabled,
   ]);
 
