@@ -157,3 +157,4 @@ export function WallPortalPage({
     </div>
   );
 }
+
