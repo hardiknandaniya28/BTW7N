@@ -77,9 +77,8 @@ export function WallPortalPage({
   return (
     <div
       ref={scrollContainerRef}
-      className={`wall-portal-overlay ${
-        isInteractive ? 'wall-portal-overlay--open' : ''
-      }`}
+      className={`wall-portal-overlay ${isInteractive ? 'wall-portal-overlay--open' : ''
+        }`}
       style={{
         clipPath: prefersReducedMotion ? 'none' : clipPath,
         opacity: prefersReducedMotion ? expandT : Math.min(1, expandT * 1.45),

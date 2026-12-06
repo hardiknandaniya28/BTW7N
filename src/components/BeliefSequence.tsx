@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react';
 import { PointerOffset } from '../hooks/usePointerParallax';
 import { smoothstep } from '../utils/math';
 import { DistortedAssemblyText } from './DistortedAssemblyText';
@@ -8,6 +9,7 @@ interface BeliefSequenceProps {
   scrollProgress: number;
   transitionProgress: number;
   pointerOffset: PointerOffset;
+  isMobile: boolean;
   prefersReducedMotion: boolean;
   activePortalWall: WallDestination | null;
   portalProgress: number;
@@ -17,7 +19,7 @@ interface BeliefSequenceProps {
 }
 
 const HEADLINE_TEXT =
-  'A MULTIDISCIPLINARY CREATIVE STUDIO AND CREATIVE INTELLIGENCE PLATFORM.';
+  'A MULTIDISCIPLINARY CREATIVE STUDIO & CREATIVE INTELLIGENCE PLATFORM.';
 
 const DEFINITION_TEXT =
   'We discover people across disciplines, map their creative languages, and assemble unconventional combinations of talent to create human experiences and original cultural projects.';
@@ -26,6 +28,7 @@ export function BeliefSequence({
   scrollProgress,
   transitionProgress,
   pointerOffset,
+  isMobile,
   prefersReducedMotion,
   activePortalWall,
   portalProgress,
@@ -33,6 +36,18 @@ export function BeliefSequence({
   onSelectWall,
   onGalleryReady,
 }: BeliefSequenceProps) {
+  const [raycastHoverWall, setRaycastHoverWall] = useState<WallDestination | null>(null);
+  const [hoverPos, setHoverPos] = useState<{ x: number; y: number } | null>(null);
+  const [externalHoverWall, setExternalHoverWall] = useState<WallDestination | null>(null);
+
+  const handleHoverWallChange = useCallback(
+    (wall: WallDestination | null, pos: { x: number; y: number } | null) => {
+      setRaycastHoverWall(wall);
+      setHoverPos(pos);
+    },
+    [],
+  );
+
   // Progressive reveal synchronized with automatic intro exit (0 -> 1)
   const beliefEnterT = prefersReducedMotion
     ? transitionProgress >= 1
@@ -79,6 +94,10 @@ export function BeliefSequence({
     portalState !== 'idle';
   const beliefActive = galleryShiftT > 0.02 && exitToJoinT < 0.95 && portalState === 'idle';
 
+  const highlightedWall = wallInteractionEnabled
+    ? externalHoverWall ?? raycastHoverWall
+    : null;
+
   return (
     <section
       aria-label="belief"
@@ -91,6 +110,7 @@ export function BeliefSequence({
       }}
       aria-hidden={!isRevealingOrVisible || exitToJoinT >= 0.95}
     >
+      {/* Upper 3D Architectural Gallery Corridor */}
       {/* Upper 3D Architectural Gallery Corridor (Left Wall = CREATE, Right Wall = EXPERIENCES) */}
       <div
         className="belief-gallery-wrap"
@@ -106,9 +126,61 @@ export function BeliefSequence({
           interactionEnabled={wallInteractionEnabled}
           activePortalWall={activePortalWall}
           portalProgress={portalProgress}
+          externalHoverWall={externalHoverWall}
+          onHoverWallChange={handleHoverWallChange}
           onSelectWall={onSelectWall}
           onReady={onGalleryReady}
         />
+
+        {/* Accessible & touch-friendly architectural wall labels synced with 3D raycast hover */}
+        {wallInteractionEnabled && (
+          <>
+            <button
+              type="button"
+              className={`wall-edge-trigger wall-edge-trigger--left ${highlightedWall === 'experiences' ? 'wall-edge-trigger--hovered' : ''
+                }`}
+              onMouseEnter={() => setExternalHoverWall('experiences')}
+              onMouseLeave={() => setExternalHoverWall(null)}
+              onFocus={() => setExternalHoverWall('experiences')}
+              onBlur={() => setExternalHoverWall(null)}
+              onClick={() => onSelectWall('experiences')}
+              aria-label="Enter Experiences via left gallery wall"
+            >
+              ← experiences
+            </button>
+
+            <button
+              type="button"
+              className={`wall-edge-trigger wall-edge-trigger--right ${highlightedWall === 'create' ? 'wall-edge-trigger--hovered' : ''
+                }`}
+              onMouseEnter={() => setExternalHoverWall('create')}
+              onMouseLeave={() => setExternalHoverWall(null)}
+              onFocus={() => setExternalHoverWall('create')}
+              onBlur={() => setExternalHoverWall(null)}
+              onClick={() => onSelectWall('create')}
+              aria-label="Enter Create via right gallery wall"
+            >
+              create →
+            </button>
+          </>
+        )}
+
+        {/* Cursor-tracking hover badge along exposed 3D wall geometry on desktop */}
+        {!isMobile &&
+          wallInteractionEnabled &&
+          raycastHoverWall &&
+          hoverPos && (
+            <div
+              className="wall-cursor-label"
+              style={{
+                left: `${hoverPos.x}px`,
+                top: `${hoverPos.y}px`,
+              }}
+              aria-hidden="true"
+            >
+              {raycastHoverWall === 'create' ? 'CREATE ↗' : 'EXPERIENCES ↗'}
+            </div>
+          )}
       </div>
 
       {/* Emerging Black Belief Section */}
