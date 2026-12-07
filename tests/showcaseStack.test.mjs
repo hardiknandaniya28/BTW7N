@@ -3,9 +3,9 @@ import test from 'node:test';
 import { computeShowcaseStackTransforms } from '../src/utils/showcaseStack.ts';
 
 const DESKTOP_METRICS = {
-  maskHeight: 760,
-  row1Height: 410,
-  row2Height: 425,
+  maskHeight: 780,
+  row1Height: 420,
+  row2Height: 430,
 };
 
 test('Initial showcase state has zero overlap between Row 1 and Row 2', () => {
@@ -16,24 +16,24 @@ test('Initial showcase state has zero overlap between Row 1 and Row 2', () => {
 });
 
 test('Row 1 docks to sticky top (y = 0) and stays pinned while Row 2 overlaps upward', () => {
-  const docked = computeShowcaseStackTransforms(0.16, DESKTOP_METRICS, false);
+  const docked = computeShowcaseStackTransforms(0.12, DESKTOP_METRICS, false);
   assert.equal(docked.row1Y, 0);
   assert.equal(docked.row2Y, 0);
   assert.equal(docked.overlapProgress, 0);
 
-  const mid = computeShowcaseStackTransforms(0.51, DESKTOP_METRICS, false);
+  const mid = computeShowcaseStackTransforms(0.5, DESKTOP_METRICS, false);
   assert.equal(mid.row1Y, 0);
   assert.equal(mid.overlapProgress, 0.5);
   assert.equal(mid.row2Y, -DESKTOP_METRICS.row1Height * 0.5);
 
-  const covered = computeShowcaseStackTransforms(0.86, DESKTOP_METRICS, false);
+  const covered = computeShowcaseStackTransforms(0.88, DESKTOP_METRICS, false);
   assert.equal(covered.row1Y, 0);
   assert.equal(covered.overlapProgress, 1);
   assert.equal(covered.row2Y, -DESKTOP_METRICS.row1Height);
 });
 
 test('Reverse scrolling returns Row 2 symmetrically without jumps or hysteresis', () => {
-  const samples = [0, 0.08, 0.16, 0.35, 0.51, 0.72, 0.86, 1];
+  const samples = [0, 0.06, 0.12, 0.3, 0.5, 0.72, 0.88, 1];
   const forward = samples.map((p) =>
     computeShowcaseStackTransforms(p, DESKTOP_METRICS, false),
   );
@@ -52,7 +52,7 @@ test('Short mobile viewports handle tail overflow smoothly after full Row 2 cove
     row2Height: 560,
   };
 
-  const coveredStart = computeShowcaseStackTransforms(0.86, shortMobile, false);
+  const coveredStart = computeShowcaseStackTransforms(0.88, shortMobile, false);
   assert.equal(coveredStart.row2Y, -440);
 
   const tailEnd = computeShowcaseStackTransforms(1, shortMobile, false);

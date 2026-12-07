@@ -22,9 +22,9 @@ interface ShowcaseTrackProps {
 }
 
 /**
- * Sticky editorial two-row showcase with scroll-driven layered stacking:
- * Row 1 docks to its sticky position and remains pinned while Row 2
- * glides upward over it with higher stacking priority, reversing cleanly on scroll up.
+ * Sticky editorial two-row showcase with continuous vertical entrance below
+ * Belief, scroll-driven layered stacking (Row 2 over pinned Row 1), and smooth
+ * upward release directly before Join Us.
  */
 export function ShowcaseTrack({
   heading,
@@ -42,8 +42,10 @@ export function ShowcaseTrack({
     row2Height: 0,
   });
 
-  const sectionVisibility = enterT * (1 - exitT);
-  const isVisible = sectionVisibility > 0.004;
+  const enterOpacity = smoothstep(0.0, 0.3, enterT);
+  const exitOpacity = 1 - smoothstep(0.55, 1.0, exitT);
+  const sectionOpacity = enterOpacity * exitOpacity;
+  const isVisible = enterT > 0.004 && exitT < 0.996;
 
   useEffect(() => {
     const maskEl = maskRef.current;
@@ -72,11 +74,10 @@ export function ShowcaseTrack({
     };
   }, [rows.length]);
 
-  const stageShiftY = prefersReducedMotion
+  // Enters directly below Belief without empty viewport wait; releases smoothly upward before Join Us
+  const stageTranslateVh = prefersReducedMotion
     ? 0
-    : (1 - enterT) * 24 - exitT * 24;
-
-  const headingReveal = smoothstep(0.05, 0.55, enterT);
+    : (1 - enterT) * 52 - exitT * 92;
 
   const { row1Y, row2Y } = computeShowcaseStackTransforms(
     rowsProgress,
@@ -88,25 +89,15 @@ export function ShowcaseTrack({
     <div
       className="showcase-stage"
       style={{
-        opacity: sectionVisibility,
-        transform: `translate3d(0, ${stageShiftY.toFixed(2)}px, 0)`,
+        opacity: prefersReducedMotion ? enterT * (1 - exitT) : sectionOpacity,
+        transform: `translate3d(0, ${stageTranslateVh.toFixed(2)}vh, 0)`,
         visibility: isVisible ? 'visible' : 'hidden',
-        pointerEvents: sectionVisibility > 0.25 ? 'auto' : 'none',
+        pointerEvents: sectionOpacity > 0.25 ? 'auto' : 'none',
       }}
       aria-hidden={!isVisible}
     >
       <header className="showcase-header">
-        <h2
-          className="showcase-heading"
-          style={{
-            opacity: headingReveal,
-            transform: prefersReducedMotion
-              ? 'none'
-              : `translate3d(0, ${((1 - headingReveal) * 18).toFixed(2)}px, 0)`,
-          }}
-        >
-          {heading}
-        </h2>
+        <h2 className="showcase-heading">{heading}</h2>
       </header>
 
       <div ref={maskRef} className="showcase-body-mask">

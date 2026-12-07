@@ -52,21 +52,21 @@ export function BeliefSequence({
     : smoothstep(0.04, 0.92, transitionProgress);
 
   // Phase 1 (0.00 -> 0.36): 3D gallery overhead-to-corridor camera descent.
-  // Phase 2 (0.36 -> 0.45): gallery lifts to top strip while black Belief curtain rises.
-  const galleryShiftT = smoothstep(0.36, 0.45, scrollProgress);
+  // Phase 2 (0.36 -> 0.435): gallery lifts while black Belief curtain rises.
+  const galleryShiftT = smoothstep(0.36, 0.435, scrollProgress);
 
-  // OUR BELIEF headline + definition moment (0.37 -> 0.49)
-  const assemblyProgress = smoothstep(0.37, 0.44, scrollProgress);
-  const labelAndSummaryT = smoothstep(0.40, 0.45, scrollProgress);
-  const beliefIntroExitT = smoothstep(0.46, 0.50, scrollProgress);
+  // OUR BELIEF headline + definition moment (0.365 -> 0.435), followed by smooth upward exit (0.435 -> 0.495)
+  const assemblyProgress = smoothstep(0.365, 0.42, scrollProgress);
+  const labelAndSummaryT = smoothstep(0.39, 0.435, scrollProgress);
+  const beliefHandoffT = smoothstep(0.435, 0.495, scrollProgress);
 
-  // Unified Pinned Two-Row Showcase: UPCOMING PROJECTS (0.47 -> 0.89)
-  const showcaseEnterT = smoothstep(0.47, 0.51, scrollProgress);
-  const showcaseRowsProgress = smoothstep(0.51, 0.85, scrollProgress);
-  const showcaseExitT = smoothstep(0.85, 0.89, scrollProgress);
+  // Unified Pinned Two-Row Showcase: UPCOMING PROJECTS rises directly after Belief (0.435 -> 0.895)
+  const showcaseEnterT = smoothstep(0.435, 0.495, scrollProgress);
+  const showcaseRowsProgress = smoothstep(0.495, 0.835, scrollProgress);
+  const showcaseExitT = smoothstep(0.835, 0.895, scrollProgress);
 
-  // Clean fade out of Belief before Join Us enters at 0.90+
-  const exitToJoinT = smoothstep(0.86, 0.90, scrollProgress);
+  // Final release before Join Us enters (0.865 -> 0.90)
+  const exitToJoinT = smoothstep(0.865, 0.90, scrollProgress);
 
   const sectionOpacity = beliefEnterT * (1 - exitToJoinT);
   const isRevealingOrVisible = transitionProgress > 0.005 && exitToJoinT < 0.99;
@@ -81,8 +81,9 @@ export function BeliefSequence({
     transitionProgress > 0.005 && exitToJoinT < 0.96 && galleryShiftT < 0.99;
   const beliefActive = galleryShiftT > 0.02 && exitToJoinT < 0.95;
 
-  const introOpacity = (1 - beliefIntroExitT) * galleryShiftT;
-  const introShiftY = prefersReducedMotion ? 0 : -beliefIntroExitT * 26;
+  const introFadeOut = 1 - smoothstep(0.46, 0.495, scrollProgress);
+  const introOpacity = introFadeOut * galleryShiftT;
+  const introShiftVh = prefersReducedMotion ? 0 : -beliefHandoffT * 52;
 
   return (
     <section
@@ -125,7 +126,7 @@ export function BeliefSequence({
           className="belief-panel-inner belief-panel-inner--stage"
           style={{
             opacity: introOpacity,
-            transform: `translate3d(0, ${introShiftY.toFixed(2)}px, 0)`,
+            transform: `translate3d(0, ${introShiftVh.toFixed(2)}vh, 0)`,
             visibility: introOpacity > 0.004 ? 'visible' : 'hidden',
             pointerEvents: introOpacity > 0.2 ? 'auto' : 'none',
           }}
@@ -162,7 +163,7 @@ export function BeliefSequence({
           </p>
         </div>
 
-        {/* Stage 2 — Unified UPCOMING PROJECTS Two-Row Editorial Showcase */}
+        {/* Stage 2 — Unified UPCOMING PROJECTS Two-Row Sticky Showcase */}
         <ShowcaseTrack
           heading="UPCOMING PROJECTS"
           rows={UPCOMING_PROJECT_ROWS}

@@ -79,7 +79,7 @@ export function App() {
   useEffect(() => {
     const prev = prevProgressRef.current;
     prevProgressRef.current = scrollProgress;
-    if (isFormOpen && scrollProgress < prev && scrollProgress < 0.89) {
+    if (isFormOpen && scrollProgress < prev && scrollProgress < 0.86) {
       setIsFormOpen(false);
     }
   }, [isFormOpen, scrollProgress]);
@@ -99,12 +99,12 @@ export function App() {
   );
 
   const showGalleryCue = introComplete && scrollProgress < 0.08;
-  const showReturnCue = scrollProgress > 0.94 && !isFormOpen;
+  const showReturnCue = scrollProgress > 0.92 && !isFormOpen;
 
   const phaseLabel =
     effectiveTransition < 0.5
       ? '00 / index'
-      : scrollProgress < 0.89
+      : scrollProgress < 0.865
         ? '01 / belief'
         : '02 / open';
 
