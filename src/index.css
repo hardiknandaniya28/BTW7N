@@ -50,7 +50,7 @@ body {
 .canvas-track {
   position: relative;
   width: 100%;
-  height: 760vh;
+  height: 620vh;
 }
 
 .canvas-stage {
@@ -696,7 +696,7 @@ body {
 /* Mobile recomposition */
 @media (max-width: 767px) {
   .canvas-track {
-    height: 660vh;
+    height: 560vh;
   }
 
   .header-brand-anchor {

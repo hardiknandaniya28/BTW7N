@@ -18,61 +18,22 @@ const HEADLINE_TEXT =
 const DEFINITION_TEXT =
   'We discover people across disciplines, map their creative languages, and assemble unconventional combinations of talent to create human experiences and original cultural projects.';
 
-const STUDIO_ROWS: readonly ShowcaseRow[] = [
+const UPCOMING_PROJECT_ROWS: readonly ShowcaseRow[] = [
   {
-    id: 'studio-software-tools',
-    title: 'Software Tools',
-    description:
+    id: 'btw7n-studio',
+    title: 'BTW7N STUDIO',
+    paragraphs: [
       'BTW7N Studios is launching a powerful suite of software tools designed to help creatives work, collaborate, and build faster, smarter, and more freely than ever before.',
-    tags: ['SOFTWARE SUITE', 'TOOLS IN DEVELOPMENT', 'COLLABORATION'],
-    mediaType: 'concept-software',
-    imageSrc: '/images/belief/studio-tools.jpg',
-    imageAlt: 'Conceptual creative software workspace and hardware optical rig',
-  },
-  {
-    id: 'studio-any-discipline',
-    title: 'Every Discipline',
-    description:
       "Whether you're a designer, filmmaker, musician, developer, or in any discipline or something in between, these tools are built to power your process.",
-    tags: ['DESIGN', 'FILM', 'MUSIC', 'CODE'],
-    mediaType: 'photo',
-    imageSrc: '/images/belief/studio-collab.jpg',
-    imageAlt:
-      'Designers, filmmaker, musician, and developer collaborating around a dark studio table',
-  },
-];
-
-const SPACES_ROWS: readonly ShowcaseRow[] = [
-  {
-    id: 'spaces-immersive-worlds',
-    title: 'Extraordinary Worlds',
-    description: 'We create spaces for extraordinary human experiences.',
-    tags: ['IMMERSIVE', 'INSTALLATIONS', 'SPACES'],
-    mediaType: 'photo',
-    imageSrc: '/images/belief/spaces-immersive.jpg',
-    imageAlt:
-      'Visitors standing inside volumetric shafts of white light inside a dark exhibition hall',
+    ],
   },
   {
-    id: 'spaces-new-perspectives',
-    title: 'New Perspectives',
-    description:
-      'Places where people can discover new worlds, experience different perspectives, connect with others and learn something new.',
-    tags: ['EXHIBITIONS', 'LEARNING', 'CONNECTIONS'],
-    mediaType: 'photo',
-    imageSrc: '/images/belief/spaces-live.jpg',
-    imageAlt: 'Intimate live audiovisual performance and cinema screening',
-  },
-  {
-    id: 'spaces-participate-explore',
-    title: 'Participate & Explore',
-    description:
-      'Through performances, adventures, exhibitions, gatherings and immersive experiences, we create opportunities for people to participate, explore and experience the extraordinary.',
-    tags: ['PERFORMANCES', 'ADVENTURES', 'GATHERINGS'],
-    mediaType: 'photo',
-    imageSrc: '/images/belief/spaces-connections.jpg',
-    imageAlt:
-      'Creators gathered inside an open-air brutalist pavilion at dusk',
+    id: 'btw7n-spaces',
+    title: 'BTW7N SPACES',
+    paragraphs: [
+      'We create spaces for extraordinary human experiences.',
+      'Places where people can discover new worlds, experience different perspectives, connect with others and learn something new. Through performances, adventures, exhibitions, gatherings and immersive experiences, we create opportunities for people to participate, explore and experience the extraordinary.',
+    ],
   },
 ];
 
@@ -99,15 +60,10 @@ export function BeliefSequence({
   const labelAndSummaryT = smoothstep(0.40, 0.45, scrollProgress);
   const beliefIntroExitT = smoothstep(0.46, 0.50, scrollProgress);
 
-  // Pinned Showcase 01: BTW7N STUDIO (0.47 -> 0.68)
-  const studioEnterT = smoothstep(0.47, 0.51, scrollProgress);
-  const studioRowsProgress = smoothstep(0.51, 0.65, scrollProgress);
-  const studioExitT = smoothstep(0.65, 0.69, scrollProgress);
-
-  // Pinned Showcase 02: BTW7N SPACES (0.66 -> 0.89)
-  const spacesEnterT = smoothstep(0.66, 0.70, scrollProgress);
-  const spacesRowsProgress = smoothstep(0.70, 0.85, scrollProgress);
-  const spacesExitT = smoothstep(0.85, 0.89, scrollProgress);
+  // Unified Pinned Two-Row Showcase: UPCOMING PROJECTS (0.47 -> 0.89)
+  const showcaseEnterT = smoothstep(0.47, 0.51, scrollProgress);
+  const showcaseRowsProgress = smoothstep(0.51, 0.85, scrollProgress);
+  const showcaseExitT = smoothstep(0.85, 0.89, scrollProgress);
 
   // Clean fade out of Belief before Join Us enters at 0.90+
   const exitToJoinT = smoothstep(0.86, 0.90, scrollProgress);
@@ -155,7 +111,7 @@ export function BeliefSequence({
         />
       </div>
 
-      {/* Pure Black Belief Experience (Our Belief -> Pinned BTW7N Studio -> Pinned BTW7N Spaces) */}
+      {/* Pure Black Belief Experience (Our Belief -> UPCOMING PROJECTS) */}
       <div
         className="belief-black-panel"
         style={{
@@ -206,25 +162,13 @@ export function BeliefSequence({
           </p>
         </div>
 
-        {/* Stage 2 — Pinned BTW7N STUDIO 3-Column Scroll Showcase */}
+        {/* Stage 2 — Unified UPCOMING PROJECTS Two-Row Editorial Showcase */}
         <ShowcaseTrack
-          kicker="01 / STUDIO"
-          heading="BTW7N STUDIO"
-          rows={STUDIO_ROWS}
-          enterT={studioEnterT}
-          exitT={studioExitT}
-          rowsProgress={studioRowsProgress}
-          prefersReducedMotion={prefersReducedMotion}
-        />
-
-        {/* Stage 3 — Pinned BTW7N SPACES 3-Column Scroll Showcase */}
-        <ShowcaseTrack
-          kicker="02 / SPACES"
-          heading="BTW7N SPACES"
-          rows={SPACES_ROWS}
-          enterT={spacesEnterT}
-          exitT={spacesExitT}
-          rowsProgress={spacesRowsProgress}
+          heading="UPCOMING PROJECTS"
+          rows={UPCOMING_PROJECT_ROWS}
+          enterT={showcaseEnterT}
+          exitT={showcaseExitT}
+          rowsProgress={showcaseRowsProgress}
           prefersReducedMotion={prefersReducedMotion}
         />
       </div>
