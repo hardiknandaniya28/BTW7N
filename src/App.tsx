@@ -11,6 +11,14 @@ import { smoothstep } from './utils/math';
 
 const AUTO_TRANSITION_MS = 1400;
 
+const BELIEF_PRELOAD_IMAGES = [
+  '/images/belief/studio-tools.jpg',
+  '/images/belief/studio-collab.jpg',
+  '/images/belief/spaces-immersive.jpg',
+  '/images/belief/spaces-live.jpg',
+  '/images/belief/spaces-connections.jpg',
+] as const;
+
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
@@ -37,6 +45,15 @@ export function App() {
   const handleGalleryReady = useCallback(() => {
     setGalleryReady(true);
   }, []);
+
+  // Preload Studio & Spaces showcase visuals once WebGL gallery initializes
+  useEffect(() => {
+    if (!galleryReady) return;
+    for (const src of BELIEF_PRELOAD_IMAGES) {
+      const img = new window.Image();
+      img.src = src;
+    }
+  }, [galleryReady]);
 
   // Initiate smooth transition automatically once BOTH the opening intro finishes
   // and the 3D Belief gallery has rendered its initial WebGL frame.
@@ -79,7 +96,7 @@ export function App() {
   useEffect(() => {
     const prev = prevProgressRef.current;
     prevProgressRef.current = scrollProgress;
-    if (isFormOpen && scrollProgress < prev && scrollProgress < 0.84) {
+    if (isFormOpen && scrollProgress < prev && scrollProgress < 0.89) {
       setIsFormOpen(false);
     }
   }, [isFormOpen, scrollProgress]);
@@ -99,12 +116,12 @@ export function App() {
   );
 
   const showGalleryCue = introComplete && scrollProgress < 0.08;
-  const showReturnCue = scrollProgress > 0.92 && !isFormOpen;
+  const showReturnCue = scrollProgress > 0.94 && !isFormOpen;
 
   const phaseLabel =
     effectiveTransition < 0.5
       ? '00 / index'
-      : scrollProgress < 0.85
+      : scrollProgress < 0.89
         ? '01 / belief'
         : '02 / open';
 

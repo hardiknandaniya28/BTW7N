@@ -50,7 +50,7 @@ body {
 .canvas-track {
   position: relative;
   width: 100%;
-  height: 640vh;
+  height: 760vh;
 }
 
 .canvas-stage {
@@ -169,18 +169,12 @@ body {
   will-change: transform, opacity;
 }
 
-.belief-editorial-flow {
-  width: 100%;
-  max-width: 88rem;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(5.5rem, 13vh, 9.5rem);
-  padding-bottom: clamp(4rem, 9vh, 7rem);
-  will-change: transform;
-}
-
 .belief-panel-inner {
   max-width: min(92vw, 76rem);
+}
+
+.belief-panel-inner--stage {
+  will-change: transform, opacity;
 }
 
 .belief-kicker {
@@ -254,123 +248,6 @@ body {
   font-weight: 400;
   color: #ffffff;
   will-change: transform, opacity;
-}
-
-/* Pure Black & White Manifesto Divisions: BTW7N STUDIO & BTW7N SPACES */
-.belief-division {
-  padding-top: clamp(3rem, 7vh, 5.2rem);
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.belief-division--end {
-  padding-bottom: clamp(2rem, 5vh, 4rem);
-}
-
-.belief-division__index {
-  margin: 0 0 clamp(0.85rem, 1.8vh, 1.35rem);
-  font-size: 0.74rem;
-  letter-spacing: 0.18em;
-  font-weight: 500;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.56);
-  will-change: transform, opacity;
-}
-
-.belief-division__mask {
-  overflow: hidden;
-}
-
-.belief-division__heading {
-  margin: 0;
-  font-size: clamp(2.65rem, 8.2vw, 7.6rem);
-  line-height: 0.92;
-  letter-spacing: -0.04em;
-  font-weight: 600;
-  color: #ffffff;
-  text-transform: uppercase;
-  will-change: transform, opacity;
-}
-
-.belief-division__statement {
-  margin: clamp(1.5rem, 3.6vh, 2.6rem) 0 0;
-  font-size: clamp(1.22rem, 2.15vw, 1.95rem);
-  line-height: 1.24;
-  letter-spacing: -0.022em;
-  font-weight: 500;
-  color: #ffffff;
-  max-width: 44ch;
-  will-change: transform, opacity;
-}
-
-.belief-studio-copy {
-  margin-top: clamp(1.6rem, 3.8vh, 2.8rem);
-  display: flex;
-  flex-direction: column;
-  gap: clamp(1.25rem, 2.8vh, 2rem);
-  max-width: 62ch;
-}
-
-.belief-studio-copy .belief-division__statement {
-  margin-top: 0;
-  max-width: 48ch;
-}
-
-.belief-studio-copy .belief-division__body {
-  max-width: 54ch;
-}
-
-.belief-division__body-row {
-  margin-top: clamp(1.8rem, 4.2vh, 3.2rem);
-  padding-top: clamp(1.4rem, 3vh, 2.2rem);
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
-  gap: clamp(1.8rem, 5vw, 5rem);
-  align-items: start;
-  will-change: transform, opacity;
-}
-
-.belief-division__body {
-  margin: 0;
-  font-size: clamp(0.98rem, 1.18vw, 1.16rem);
-  line-height: 1.62;
-  letter-spacing: -0.01em;
-  color: #ffffff;
-  max-width: 52ch;
-}
-
-.belief-division__aside {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(1.4rem, 3vh, 2.1rem);
-}
-
-.belief-division__disciplines {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem 1.45rem;
-}
-
-.belief-division__discipline {
-  font-size: 0.78rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.62);
-}
-
-.belief-division__mantra {
-  margin: 0;
-  padding-top: 1.15rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
-  font-size: clamp(1.06rem, 1.55vw, 1.42rem);
-  line-height: 1.15;
-  letter-spacing: 0.06em;
-  font-weight: 600;
-  text-transform: uppercase;
-  color: #ffffff;
 }
 
 /* Spatial text nodes */
@@ -816,17 +693,10 @@ body {
   color: var(--ink);
 }
 
-@media (max-width: 900px) {
-  .belief-division__body-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.6rem;
-  }
-}
-
 /* Mobile recomposition */
 @media (max-width: 767px) {
   .canvas-track {
-    height: 580vh;
+    height: 660vh;
   }
 
   .header-brand-anchor {
@@ -854,39 +724,6 @@ body {
     margin-top: 1.15rem;
     font-size: 0.9rem;
     line-height: 1.46;
-  }
-
-  .belief-editorial-flow {
-    gap: 3.6rem;
-    padding-bottom: 3rem;
-  }
-
-  .belief-division {
-    padding-top: 2rem;
-  }
-
-  .belief-division__heading {
-    font-size: clamp(2.15rem, 10.5vw, 3.2rem);
-  }
-
-  .belief-division__statement {
-    font-size: 1.1rem;
-  }
-
-  .belief-division__body {
-    font-size: 0.94rem;
-  }
-
-  .belief-division__disciplines {
-    gap: 0.45rem 0.9rem;
-  }
-
-  .belief-division__discipline {
-    font-size: 0.72rem;
-  }
-
-  .belief-division__mantra {
-    font-size: 0.96rem;
   }
 
   .node-size--focal {
