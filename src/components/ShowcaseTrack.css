@@ -1,4 +1,4 @@
-/* Pure Black & White Two-Row Editorial Showcase Layout */
+/* Pure Black & White Two-Row Sticky Stacked Editorial Showcase */
 
 .showcase-stage {
   position: absolute;
@@ -6,8 +6,8 @@
   z-index: 3;
   display: flex;
   flex-direction: column;
-  padding: clamp(3.6rem, 6.8vh, 5.2rem) clamp(1.25rem, 2.8vw, 2.75rem)
-    clamp(1.75rem, 4vh, 2.75rem);
+  padding: clamp(3.1rem, 5.4vh, 4.3rem) clamp(1.25rem, 2.8vw, 2.75rem)
+    clamp(1.25rem, 2.6vh, 2rem);
   background-color: #000000;
   color: #ffffff;
   will-change: transform, opacity;
@@ -16,15 +16,15 @@
 
 .showcase-header {
   flex: 0 0 auto;
-  padding-bottom: clamp(1.1rem, 2.5vh, 1.9rem);
+  padding-bottom: clamp(0.85rem, 1.8vh, 1.35rem);
 }
 
 .showcase-heading {
   margin: 0;
-  font-size: clamp(2.45rem, 6vw, 5.35rem);
+  font-size: clamp(1.65rem, 3.6vw, 3.3rem);
   font-weight: 500;
-  line-height: 0.96;
-  letter-spacing: -0.04em;
+  line-height: 0.98;
+  letter-spacing: -0.036em;
   color: #ffffff;
   text-transform: uppercase;
   will-change: transform, opacity;
@@ -38,22 +38,44 @@
 }
 
 .showcase-rows {
+  position: relative;
   display: flex;
   flex-direction: column;
-  will-change: transform;
 }
 
 .showcase-row {
+  position: sticky;
+  top: 0;
   display: grid;
   grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.62fr) minmax(0, 0.42fr);
   column-gap: clamp(1.5rem, 3.2vw, 3.5rem);
   align-items: start;
-  padding-block: clamp(1.25rem, 2.4vh, 1.95rem);
+  padding-block: clamp(1.05rem, 2vh, 1.65rem);
+  background-color: #000000;
   border-top: 1px solid rgba(255, 255, 255, 0.2);
+  will-change: transform;
+  box-sizing: border-box;
 }
 
-.showcase-row:last-child {
+.showcase-row--pinned {
+  z-index: 1;
+}
+
+.showcase-row--covering {
+  z-index: 2;
   border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Solid lower black shield ensures the covered first row never bleeds through below Row 2 */
+.showcase-row--covering::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 1px);
+  height: 100vh;
+  background-color: #000000;
+  pointer-events: none;
 }
 
 /* Left ~54%: Completely empty dark media container ready for future animations */
@@ -64,7 +86,7 @@
 .showcase-row__frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  height: clamp(220px, 40vh, 385px);
   border-radius: 0;
   background-color: #050506;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -77,20 +99,20 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  padding-top: 0.12rem;
+  padding-top: 0.1rem;
 }
 
 .showcase-row__paragraphs {
   display: flex;
   flex-direction: column;
-  gap: clamp(0.8rem, 1.5vh, 1.1rem);
+  gap: clamp(0.75rem, 1.35vh, 1.05rem);
   max-width: 40ch;
 }
 
 .showcase-row__description {
   margin: 0;
-  font-size: clamp(0.9rem, 1.02vw, 1.04rem);
-  line-height: 1.5;
+  font-size: clamp(0.86rem, 0.98vw, 1rem);
+  line-height: 1.48;
   font-weight: 400;
   letter-spacing: -0.01em;
   color: #ffffff;
@@ -101,12 +123,12 @@
   min-width: 0;
   display: flex;
   justify-content: flex-end;
-  padding-top: 0.05rem;
+  padding-top: 0.04rem;
 }
 
 .showcase-row__title {
   margin: 0;
-  font-size: clamp(1.55rem, 2.45vw, 2.6rem);
+  font-size: clamp(1.45rem, 2.35vw, 2.45rem);
   font-weight: 500;
   line-height: 1.02;
   letter-spacing: -0.03em;
@@ -117,14 +139,28 @@
 
 /* Tablet breakpoint (<= 1024px) */
 @media (max-width: 1024px) {
+  .showcase-stage {
+    padding: clamp(3rem, 5vh, 4rem) clamp(1.25rem, 3vw, 2.25rem)
+      clamp(1.25rem, 2.4vh, 1.75rem);
+  }
+
+  .showcase-heading {
+    font-size: clamp(1.65rem, 4.2vw, 2.6rem);
+  }
+
   .showcase-row {
     grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-    row-gap: 1rem;
+    row-gap: 0.85rem;
+    padding-block: clamp(1rem, 1.8vh, 1.45rem);
   }
 
   .showcase-row__visual-col {
     grid-column: 1 / 2;
     grid-row: 1 / 3;
+  }
+
+  .showcase-row__frame {
+    height: clamp(210px, 36vh, 330px);
   }
 
   .showcase-row__title-col {
@@ -135,7 +171,7 @@
 
   .showcase-row__title {
     text-align: left;
-    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-size: clamp(1.35rem, 2.8vw, 1.9rem);
   }
 
   .showcase-row__desc-col {
@@ -144,24 +180,24 @@
   }
 }
 
-/* Mobile breakpoint (<= 767px): vertical stack */
+/* Mobile breakpoint (<= 767px) */
 @media (max-width: 767px) {
   .showcase-stage {
-    padding: 4.5rem 7% 2.5rem;
+    padding: 4.1rem 6.5% 1.5rem;
   }
 
   .showcase-header {
-    padding-bottom: 1rem;
+    padding-bottom: 0.75rem;
   }
 
   .showcase-heading {
-    font-size: clamp(2rem, 9.2vw, 2.9rem);
+    font-size: clamp(1.45rem, 6.2vw, 2.05rem);
   }
 
   .showcase-row {
     grid-template-columns: 1fr;
-    row-gap: 0.95rem;
-    padding-block: 1.15rem;
+    row-gap: 0.75rem;
+    padding-block: 1rem;
   }
 
   .showcase-row__title-col {
@@ -171,7 +207,7 @@
   }
 
   .showcase-row__title {
-    font-size: clamp(1.3rem, 5.8vw, 1.75rem);
+    font-size: clamp(1.25rem, 5.4vw, 1.65rem);
     text-align: left;
   }
 
@@ -181,7 +217,7 @@
   }
 
   .showcase-row__frame {
-    aspect-ratio: 16 / 9;
+    height: clamp(150px, 24vh, 210px);
   }
 
   .showcase-row__desc-col {
@@ -189,7 +225,12 @@
     grid-row: 3;
   }
 
+  .showcase-row__paragraphs {
+    gap: 0.65rem;
+  }
+
   .showcase-row__description {
-    font-size: 0.92rem;
+    font-size: 0.88rem;
+    line-height: 1.44;
   }
 }
