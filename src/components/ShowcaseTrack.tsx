@@ -4,6 +4,7 @@ import {
   computeShowcaseStackTransforms,
   type StackMetrics,
 } from '../utils/showcaseStack';
+import { SpacesParticleSculpture } from './SpacesParticleSculpture';
 import './ShowcaseTrack.css';
 
 export interface ShowcaseRow {
@@ -122,11 +123,23 @@ export function ShowcaseTrack({
                 }}
               >
                 <div className="showcase-row__visual-col">
-                  <div
-                    className="showcase-row__frame"
-                    data-media-slot="empty"
-                    aria-hidden="true"
-                  />
+                  {row.id === 'btw7n-spaces' ? (
+                    <div
+                      className="showcase-row__frame showcase-row__frame--interactive"
+                      data-media-slot="spaces-3d"
+                    >
+                      <SpacesParticleSculpture
+                        isVisible={isVisible && sectionOpacity > 0.01}
+                        prefersReducedMotion={prefersReducedMotion}
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      className="showcase-row__frame"
+                      data-media-slot="empty"
+                      aria-hidden="true"
+                    />
+                  )}
                 </div>
 
                 <div className="showcase-row__desc-col">

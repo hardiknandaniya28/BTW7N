@@ -105,6 +105,30 @@
   box-sizing: border-box;
 }
 
+.showcase-row__frame--interactive {
+  background-color: #000000;
+}
+
+.spaces-sculpture-mount {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #000000;
+  touch-action: pan-y;
+}
+
+.spaces-sculpture-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 /* Center (~21-22%): Multi-paragraph editorial white description sharing full row height */
 .showcase-row__desc-col {
   min-width: 0;
