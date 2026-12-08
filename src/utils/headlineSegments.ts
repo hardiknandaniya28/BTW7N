@@ -56,3 +56,4 @@ export function segmentHeadlineTokens(text: string): HeadlineToken[] {
     };
   });
 }
+

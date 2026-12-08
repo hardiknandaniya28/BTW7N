@@ -79,7 +79,7 @@ export function App() {
   useEffect(() => {
     const prev = prevProgressRef.current;
     prevProgressRef.current = scrollProgress;
-    if (isFormOpen && scrollProgress < prev && scrollProgress < 0.73) {
+    if (isFormOpen && scrollProgress < prev && scrollProgress < 0.69) {
       setIsFormOpen(false);
     }
   }, [isFormOpen, scrollProgress]);
@@ -99,16 +99,7 @@ export function App() {
   );
 
   const showGalleryCue = introComplete && scrollProgress < 0.08;
-  const showReturnCue = scrollProgress > 0.83 && !isFormOpen;
-
-  const phaseLabel =
-    effectiveTransition < 0.5
-      ? '00 / index'
-      : scrollProgress < 0.735
-        ? '01 / belief'
-        : '02 / open';
-
-  const hideHeaderMeta = effectiveTransition < 0.55 || (isFormOpen && isMobile);
+  const showReturnCue = scrollProgress > 0.80 && !isFormOpen;
 
   return (
     <main className="canvas-track" ref={trackRef}>
@@ -123,17 +114,6 @@ export function App() {
         >
           BTW7N
         </span>
-
-        {/* Minimal top-right phase indicator */}
-        <div
-          className={`studio-mark ${hideHeaderMeta ? 'studio-mark--hidden' : ''}`}
-        >
-          <div className="studio-mark__meta">
-            <span className="studio-mark__phase" aria-hidden="true">
-              {phaseLabel}
-            </span>
-          </div>
-        </div>
 
         {/* Intro / Loading Screen -> automatically exits into Belief upon completion */}
         <LoadingIntro
