@@ -17,7 +17,7 @@ const HEADLINE_TEXT =
   'A MULTIDISCIPLINARY CREATIVE STUDIO & CREATIVE INTELLIGENCE PLATFORM making cool shit that performs';
 
 const DEFINITION_TEXT =
-  'We discover people across disciplines, map their creative languages, and bring together unconventional combinations of talent, tools, and spaces to create original projects and extraordinary human experiences.';
+  'We discover people across disciplines, map their creative languages, and bring together unconventional combinations of talent, tools, and spaces to create original projects and human experiences.';
 
 export function BeliefSequence({
   scrollProgress,
