@@ -13,7 +13,7 @@ interface BeliefSequenceProps {
 }
 
 const HEADLINE_TEXT =
-  'A MULTIDISCIPLINARY CREATIVE STUDIO & CREATIVE INTELLIGENCE PLATFORM making કૂલ શિટ that performs';
+  'A MULTIDISCIPLINARY CREATIVE STUDIO & CREATIVE INTELLIGENCE PLATFORM making COOL SHIT that performs';
 
 const DEFINITION_TEXT =
   'We discover people across disciplines, map their creative languages, and assemble unconventional combinations of talent to create human experiences and original cultural projects.';
