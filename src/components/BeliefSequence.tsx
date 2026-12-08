@@ -2,7 +2,7 @@ import { PointerOffset } from '../hooks/usePointerParallax';
 import { smoothstep } from '../utils/math';
 import { DistortedAssemblyText } from './DistortedAssemblyText';
 import { GalleryScene } from './GalleryScene';
-import { type ShowcaseRow, ShowcaseTrack } from './ShowcaseTrack';
+import { ShowcaseTrack } from './ShowcaseTrack';
 
 interface BeliefSequenceProps {
   scrollProgress: number;
@@ -13,28 +13,14 @@ interface BeliefSequenceProps {
 }
 
 const HEADLINE_TEXT =
-  'A MULTIDISCIPLINARY CREATIVE STUDIO & CREATIVE INTELLIGENCE PLATFORM making COOL SHIT that performs';
+  'A MULTIDISCIPLINARY CREATIVE STUDIO & CREATIVE INTELLIGENCE PLATFORM making cool shit that performs';
 
 const DEFINITION_TEXT =
   'We discover people across disciplines, map their creative languages, and assemble unconventional combinations of talent to create human experiences and original cultural projects.';
 
-const UPCOMING_PROJECT_ROWS: readonly ShowcaseRow[] = [
-  {
-    id: 'btw7n-studio',
-    title: 'BTW7N STUDIO',
-    paragraphs: [
-      'BTW7N Studios is launching a powerful suite of software tools designed to help creatives work, collaborate, and build faster, smarter, and more freely than ever before.',
-      "Whether you're a designer, filmmaker, musician, developer, or in any discipline or something in between, these tools are built to power your process.",
-    ],
-  },
-  {
-    id: 'btw7n-spaces',
-    title: 'BTW7N SPACES',
-    paragraphs: [
-      'We create spaces for extraordinary human experiences.',
-      'Places where people can discover new worlds, experience different perspectives, connect with others and learn something new. Through performances, adventures, exhibitions, gatherings and immersive experiences, we create opportunities for people to participate, explore and experience the extraordinary.',
-    ],
-  },
+const UPCOMING_PROJECTS_PARAGRAPHS: readonly string[] = [
+  'BTW7N Studios helps people work, collaborate, and build faster, smarter, and more freely than ever before.',
+  "Whether you're a designer, filmmaker, musician, developer, athlete, or work in any discipline or somewhere in between, these tools are built to power your process.",
 ];
 
 export function BeliefSequence({
@@ -52,21 +38,21 @@ export function BeliefSequence({
     : smoothstep(0.04, 0.92, transitionProgress);
 
   // Phase 1 (0.00 -> 0.36): 3D gallery overhead-to-corridor camera descent.
-  // Phase 2 (0.36 -> 0.435): gallery lifts while black Belief curtain rises.
-  const galleryShiftT = smoothstep(0.36, 0.435, scrollProgress);
+  // Phase 2 (0.36 -> 0.44): gallery lifts while black Belief curtain rises.
+  const galleryShiftT = smoothstep(0.36, 0.44, scrollProgress);
 
-  // OUR BELIEF headline + definition moment (0.365 -> 0.435), followed by smooth upward exit (0.435 -> 0.495)
-  const assemblyProgress = smoothstep(0.365, 0.42, scrollProgress);
-  const labelAndSummaryT = smoothstep(0.39, 0.435, scrollProgress);
-  const beliefHandoffT = smoothstep(0.435, 0.495, scrollProgress);
+  // OUR BELIEF headline + definition moment (0.365 -> 0.44), followed by smooth upward exit (0.445 -> 0.51)
+  const assemblyProgress = smoothstep(0.365, 0.425, scrollProgress);
+  const labelAndSummaryT = smoothstep(0.39, 0.44, scrollProgress);
+  const beliefHandoffT = smoothstep(0.445, 0.51, scrollProgress);
 
-  // Unified Pinned Two-Row Showcase: UPCOMING PROJECTS rises directly after Belief (0.435 -> 0.895)
-  const showcaseEnterT = smoothstep(0.435, 0.495, scrollProgress);
-  const showcaseRowsProgress = smoothstep(0.495, 0.835, scrollProgress);
-  const showcaseExitT = smoothstep(0.835, 0.895, scrollProgress);
+  // UPCOMING PROJECTS editorial statement rises right beneath Belief (0.445 -> 0.77)
+  const showcaseEnterT = smoothstep(0.445, 0.51, scrollProgress);
+  const showcaseHoldProgress = smoothstep(0.51, 0.69, scrollProgress);
+  const showcaseExitT = smoothstep(0.69, 0.77, scrollProgress);
 
-  // Final release before Join Us enters (0.865 -> 0.90)
-  const exitToJoinT = smoothstep(0.865, 0.90, scrollProgress);
+  // Final release directly before Join Us enters (0.73 -> 0.78)
+  const exitToJoinT = smoothstep(0.73, 0.78, scrollProgress);
 
   const sectionOpacity = beliefEnterT * (1 - exitToJoinT);
   const isRevealingOrVisible = transitionProgress > 0.005 && exitToJoinT < 0.99;
@@ -81,7 +67,7 @@ export function BeliefSequence({
     transitionProgress > 0.005 && exitToJoinT < 0.96 && galleryShiftT < 0.99;
   const beliefActive = galleryShiftT > 0.02 && exitToJoinT < 0.95;
 
-  const introFadeOut = 1 - smoothstep(0.46, 0.495, scrollProgress);
+  const introFadeOut = 1 - smoothstep(0.47, 0.51, scrollProgress);
   const introOpacity = introFadeOut * galleryShiftT;
   const introShiftVh = prefersReducedMotion ? 0 : -beliefHandoffT * 52;
 
@@ -163,13 +149,13 @@ export function BeliefSequence({
           </p>
         </div>
 
-        {/* Stage 2 — Unified UPCOMING PROJECTS Two-Row Sticky Showcase */}
+        {/* Stage 2 — UPCOMING PROJECTS Editorial Statement */}
         <ShowcaseTrack
           heading="UPCOMING PROJECTS"
-          rows={UPCOMING_PROJECT_ROWS}
+          paragraphs={UPCOMING_PROJECTS_PARAGRAPHS}
           enterT={showcaseEnterT}
           exitT={showcaseExitT}
-          rowsProgress={showcaseRowsProgress}
+          holdProgress={showcaseHoldProgress}
           prefersReducedMotion={prefersReducedMotion}
         />
       </div>

@@ -50,7 +50,7 @@ body {
 .canvas-track {
   position: relative;
   width: 100%;
-  height: 580vh;
+  height: 460vh;
 }
 
 .canvas-stage {
@@ -192,7 +192,7 @@ body {
 .belief-assembled-headline {
   margin: 0;
   font-size: clamp(1.62rem, 4.15vw, 3.85rem);
-  line-height: 1.04;
+  line-height: 1.08;
   letter-spacing: -0.028em;
   font-weight: 600;
   color: #ffffff;
@@ -201,6 +201,17 @@ body {
 
 .distort-word {
   display: inline-block;
+  white-space: nowrap;
+}
+
+.distort-word--gujarati {
+  font-family: 'Noto Sans Gujarati', sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  font-size: 1.04em;
+  line-height: 1.15;
+  vertical-align: baseline;
   white-space: nowrap;
 }
 
@@ -218,6 +229,16 @@ body {
   margin-bottom: -0.08em;
 }
 
+.distort-char--gujarati {
+  vertical-align: baseline;
+  padding-top: 0.24em;
+  margin-top: -0.24em;
+  padding-bottom: 0.24em;
+  margin-bottom: -0.24em;
+  padding-inline: 0.04em;
+  margin-inline: -0.04em;
+}
+
 .distort-char__spacer {
   visibility: hidden;
   display: inline-block;
@@ -229,6 +250,11 @@ body {
   display: inline-block;
   transform-origin: center center;
   will-change: transform;
+}
+
+.distort-char__slice--whole {
+  inset: 0.24em 0.04em;
+  white-space: nowrap;
 }
 
 .distort-char__slice--left {
@@ -696,7 +722,7 @@ body {
 /* Mobile recomposition */
 @media (max-width: 767px) {
   .canvas-track {
-    height: 520vh;
+    height: 420vh;
   }
 
   .header-brand-anchor {

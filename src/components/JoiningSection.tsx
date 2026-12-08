@@ -15,8 +15,8 @@ interface JoiningSectionProps {
 }
 
 const JOIN_FOCAL_SCROLL = {
-  enterStart: 0.865,
-  enterEnd: 0.935,
+  enterStart: 0.735,
+  enterEnd: 0.825,
   exitStart: 1,
   exitEnd: 1,
   scrollDrift: { x: 0, y: 36 },
