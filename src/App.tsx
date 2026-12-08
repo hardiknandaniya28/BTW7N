@@ -75,11 +75,11 @@ export function App() {
 
   const prevProgressRef = useRef(0);
 
-  // Close the form only when the visitor actively scrolls back up out of Join Us
+  // Close the form only when the visitor actively scrolls back up into Belief opener / gallery
   useEffect(() => {
     const prev = prevProgressRef.current;
     prevProgressRef.current = scrollProgress;
-    if (isFormOpen && scrollProgress < prev && scrollProgress < 0.69) {
+    if (isFormOpen && scrollProgress < prev && scrollProgress < 0.60) {
       setIsFormOpen(false);
     }
   }, [isFormOpen, scrollProgress]);
@@ -99,7 +99,7 @@ export function App() {
   );
 
   const showGalleryCue = introComplete && scrollProgress < 0.08;
-  const showReturnCue = scrollProgress > 0.80 && !isFormOpen;
+  const showReturnCue = scrollProgress > 0.78 && !isFormOpen;
 
   return (
     <main className="canvas-track" ref={trackRef}>
@@ -124,16 +124,18 @@ export function App() {
           onIntroSettled={handleIntroSettled}
         />
 
-        {/* Part One — Preloaded Belief 3D Gallery -> Scroll Belief */}
+        {/* Merged Belief & Join Us Continuous Experience */}
         <BeliefSequence
           scrollProgress={scrollProgress}
           transitionProgress={effectiveTransition}
           pointerOffset={pointerOffset}
+          isMobile={isMobile}
+          isFormOpen={isFormOpen}
           prefersReducedMotion={prefersReducedMotion}
           onGalleryReady={handleGalleryReady}
         />
 
-        {/* Part Two — Join Us: Who can be part of it */}
+        {/* Invitation Peripheral Echoes emerging from Belief */}
         {JOIN_ECHO_NODES.map((node) => (
           <SpatialNode
             key={node.id}
@@ -155,7 +157,7 @@ export function App() {
           onOpenForm={() => setIsFormOpen(true)}
           onCloseForm={() => setIsFormOpen(false)}
           onEnsureScrolledToJoin={() => {
-            if (scrollProgress < 0.96) {
+            if (scrollProgress < 0.82) {
               scrollToProgress(1);
             }
           }}

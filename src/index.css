@@ -136,6 +136,16 @@ body {
 
 .belief-panel-inner--stage {
   will-change: transform, opacity;
+  transform-origin: top left;
+}
+
+.belief-continuation-rule {
+  margin-top: clamp(2rem, 4.5vh, 3.25rem);
+  width: clamp(90px, 16vw, 210px);
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.28);
+  transform-origin: left center;
+  will-change: transform, opacity;
 }
 
 /* Split-character vertical distortion & baseline assembly (00:14 -> 00:17) */
@@ -387,7 +397,7 @@ body {
   position: absolute;
   z-index: 12;
   left: 36%;
-  top: 36%;
+  top: 38%;
   max-width: 39vw;
   text-align: left;
   transition: top 760ms var(--ease-calm);
@@ -472,7 +482,7 @@ body {
 
 .join-cta:hover .join-cta__arrow,
 .join-cta:focus-visible .join-cta__arrow {
-  transform: translate3d(4px, 0, 0);
+  transform: translate3d(3px, -3px, 0);
   opacity: 1;
 }
 

@@ -15,11 +15,11 @@ interface JoiningSectionProps {
 }
 
 const JOIN_FOCAL_SCROLL = {
-  enterStart: 0.70,
-  enterEnd: 0.80,
+  enterStart: 0.62,
+  enterEnd: 0.78,
   exitStart: 1,
   exitEnd: 1,
-  scrollDrift: { x: 0, y: 36 },
+  scrollDrift: { x: 0, y: 42 },
 };
 
 export function JoiningSection({
@@ -166,7 +166,7 @@ export function JoiningSection({
           >
             <span className="join-cta__label">be part of it.</span>
             <span className="join-cta__arrow" aria-hidden="true">
-              →
+              ↗
             </span>
           </button>
         </>
