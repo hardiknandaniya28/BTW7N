@@ -15,11 +15,11 @@ interface JoiningSectionProps {
 }
 
 const JOIN_FOCAL_SCROLL = {
-  enterStart: 0.62,
+  enterStart: 0.65,
   enterEnd: 0.78,
   exitStart: 1,
   exitEnd: 1,
-  scrollDrift: { x: 0, y: 42 },
+  scrollDrift: { x: 0, y: 40 },
 };
 
 export function JoiningSection({
