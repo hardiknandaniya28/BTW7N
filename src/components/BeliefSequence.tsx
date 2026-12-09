@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { PointerOffset } from '../hooks/usePointerParallax';
 import { smoothstep } from '../utils/math';
-import { DistortedAssemblyText } from './DistortedAssemblyText';
 import { GalleryScene } from './GalleryScene';
 
 interface BeliefSequenceProps {
@@ -27,22 +26,22 @@ const BELIEF_PILLARS: readonly BeliefPillar[] = [
   {
     id: 'project-based-teams',
     title: 'Project-Based Teams',
-    body: 'A new way for artists to build their teams. Instead of committing to traditional labels or long-term management contracts, artists assemble the right mix of creative talent, collaborators, and professionals for each project — bringing together the people they need, when they need them.',
+    body: 'Artists build flexible, project-based teams by bringing together the right talent when they need it — without traditional label commitments or long-term management contracts.',
   },
   {
     id: 'geographic-audience',
     title: 'Geographic Audience → Global Reach',
-    body: 'A thousand dedicated fans in your own city can be more valuable than a hundred thousand scattered across the world. We believe in building meaningful local communities first — creating real connections, stronger cultural relevance, and a foundation for global growth.',
+    body: 'A thousand dedicated local fans can be more valuable than a hundred thousand scattered worldwide. Build a strong community first. Let global reach follow.',
   },
   {
     id: 'artist-development',
     title: 'Artist Development',
-    body: "Why wait until an artist is fully developed to build an audience? We believe artists should develop their craft and their community simultaneously. This allows audiences to discover, follow, and become emotionally invested in the artist's journey as it unfolds.",
+    body: "Develop craft and audience together. Let fans discover an artist's journey, grow alongside them, and become invested in their evolution.",
   },
   {
     id: 'irl-experiences',
     title: 'IRL Experiences',
-    body: "Beyond screens, streams, and digital interactions, we create real-world experiences that bring people together. From unexpected collaborations to immersive gatherings, we turn ideas into moments people feel, share, and remember long after they're over.",
+    body: 'Create real-world experiences that bring people together, spark connection, and leave lasting memories long after the moment has passed.',
   },
 ];
 
@@ -59,7 +58,7 @@ export function BeliefSequence({
   const innerRef = useRef<HTMLDivElement>(null);
   const [innerOverflowPx, setInnerOverflowPx] = useState(0);
 
-  // Measure only if small mobile/short viewport overflows panel height
+  // Measure vertical overflow only on extra-short viewports
   useEffect(() => {
     const panelEl = panelRef.current;
     const innerEl = innerRef.current;
@@ -92,23 +91,22 @@ export function BeliefSequence({
     : smoothstep(0.04, 0.92, transitionProgress);
 
   // Phase 1 (0.00 -> 0.36): 3D gallery overhead-to-corridor camera descent.
-  // Phase 2 (0.36 -> 0.45): gallery lifts while shared black canvas rises.
+  // Phase 2 (0.36 -> 0.45): gallery lifts while pure black Belief canvas rises smoothly.
   const galleryShiftT = smoothstep(0.36, 0.45, scrollProgress);
 
-  // Part A — Main headline assembly (0.37 -> 0.44), followed by 4 columns (0.40 -> 0.48)
-  const assemblyProgress = smoothstep(0.37, 0.44, scrollProgress);
+  // Reference motion: calm vertical scroll settle & progression (no character scrambling or staggered pop-in)
+  const settleY = prefersReducedMotion ? 0 : (1 - galleryShiftT) * 28;
+  const withinScrollT = smoothstep(0.47, 0.58, scrollProgress);
+  const overflowShiftPx = prefersReducedMotion ? 0 : -innerOverflowPx * withinScrollT;
 
-  // Clean internal scroll assist only on viewports shorter than stacked mobile content
-  const withinBeliefScrollT = smoothstep(0.47, 0.57, scrollProgress);
-  const overflowShiftPx = prefersReducedMotion ? 0 : -innerOverflowPx * withinBeliefScrollT;
-
-  // Seamless handoff out of Part A before Invitation takes center stage (avoiding collision with 4 columns)
+  // Clean vertical transition into Invitation (0.58 -> 0.68)
   const recedStart = isMobile ? 0.57 : 0.58;
   const recedEnd = isMobile ? 0.65 : 0.68;
   const partARecedeT = smoothstep(recedStart, recedEnd, scrollProgress);
 
   const partAOpacity = isFormOpen ? 0 : galleryShiftT * (1 - partARecedeT);
-  const partAYShiftPx = overflowShiftPx - (prefersReducedMotion ? 0 : partARecedeT * 28);
+  const partAYShiftPx =
+    settleY + overflowShiftPx - (prefersReducedMotion ? 0 : partARecedeT * 36);
 
   const isRevealingOrVisible = transitionProgress > 0.005;
 
@@ -147,7 +145,7 @@ export function BeliefSequence({
         />
       </div>
 
-      {/* Unified Pure Black Canvas hosting Part A (Belief) & Part B (Invitation / Join Us) */}
+      {/* Unified Pure Black Canvas hosting Belief (Top) -> Invitation (Bottom) */}
       <div
         ref={panelRef}
         className="belief-black-panel"
@@ -166,35 +164,15 @@ export function BeliefSequence({
             visibility: partAOpacity > 0.004 ? 'visible' : 'hidden',
           }}
         >
-          <DistortedAssemblyText
-            text={HEADLINE_TEXT}
-            progress={assemblyProgress}
-            className="belief-assembled-headline"
-            prefersReducedMotion={prefersReducedMotion}
-          />
+          <h1 className="belief-assembled-headline">{HEADLINE_TEXT}</h1>
 
           <div className="belief-pillars-grid" role="list">
-            {BELIEF_PILLARS.map((pillar, idx) => {
-              const colEnterT = prefersReducedMotion
-                ? galleryShiftT
-                : smoothstep(0.395 + idx * 0.015, 0.455 + idx * 0.015, scrollProgress);
-              const colShiftY = prefersReducedMotion ? 0 : (1 - colEnterT) * 14;
-
-              return (
-                <article
-                  key={pillar.id}
-                  role="listitem"
-                  className="belief-pillar"
-                  style={{
-                    opacity: colEnterT,
-                    transform: `translate3d(0, ${colShiftY.toFixed(2)}px, 0)`,
-                  }}
-                >
-                  <h2 className="belief-pillar__title">{pillar.title}</h2>
-                  <p className="belief-pillar__body">{pillar.body}</p>
-                </article>
-              );
-            })}
+            {BELIEF_PILLARS.map((pillar) => (
+              <article key={pillar.id} role="listitem" className="belief-pillar">
+                <h2 className="belief-pillar__title">{pillar.title}</h2>
+                <p className="belief-pillar__body">{pillar.body}</p>
+              </article>
+            ))}
           </div>
         </div>
       </div>

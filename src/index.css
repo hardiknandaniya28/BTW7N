@@ -126,28 +126,27 @@ body {
   z-index: 2;
   background-color: #000000;
   overflow: hidden;
-  padding: clamp(4.2rem, 8.8vh, 5.8rem) clamp(1.25rem, 3vw, 3rem) 2rem;
+  padding: clamp(4.6rem, 9.5vh, 6.2rem) clamp(1.25rem, 3vw, 3rem) 2.5rem;
   will-change: transform, opacity;
 }
 
 .belief-panel-inner {
   width: 100%;
-  max-width: min(94vw, 88rem);
+  max-width: min(94vw, 90rem);
 }
 
 .belief-panel-inner--stage {
   will-change: transform, opacity;
-  transform-origin: top left;
 }
 
-/* Split-character vertical distortion & baseline assembly (00:14 -> 00:17) */
+/* Reference main heading: large geometric grotesque Inter 500, warm alabaster #EBEBEA */
 .belief-assembled-headline {
   margin: 0;
-  font-size: clamp(1.62rem, 4.15vw, 3.85rem);
-  line-height: 1.08;
-  letter-spacing: -0.028em;
-  font-weight: 600;
-  color: #ffffff;
+  font-size: clamp(1.85rem, 4.45vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.036em;
+  font-weight: 500;
+  color: #ebebea;
   text-transform: uppercase;
 }
 
@@ -217,52 +216,53 @@ body {
   clip-path: inset(0 0 0 49%);
 }
 
-/* Four editorial belief columns below the main headline */
+/* Four compact editorial belief columns matching reference proportions */
 .belief-pillars-grid {
-  margin-top: clamp(2.2rem, 5.2vh, 3.8rem);
+  margin-top: clamp(2.6rem, 6vh, 4.6rem);
+  max-width: min(94vw, 76rem);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: clamp(1.5rem, 2.8vw, 3rem);
-  row-gap: clamp(1.6rem, 3.2vh, 2.4rem);
+  column-gap: clamp(1.4rem, 2.6vw, 2.75rem);
+  row-gap: clamp(1.5rem, 3vh, 2.2rem);
   align-items: start;
 }
 
 .belief-pillar {
   min-width: 0;
-  will-change: transform, opacity;
 }
 
 .belief-pillar__title {
-  margin: 0 0 clamp(0.65rem, 1.4vh, 0.95rem);
-  font-size: clamp(0.95rem, 1.08vw, 1.12rem);
-  line-height: 1.25;
+  margin: 0 0 clamp(0.55rem, 1.2vh, 0.85rem);
+  font-size: clamp(0.88rem, 0.96vw, 1.02rem);
+  line-height: 1.24;
   letter-spacing: -0.02em;
-  font-weight: 600;
-  color: #ffffff;
+  font-weight: 500;
+  color: #ebebea;
 }
 
 .belief-pillar__body {
   margin: 0;
-  font-size: clamp(0.84rem, 0.94vw, 0.96rem);
-  line-height: 1.44;
+  font-size: clamp(0.79rem, 0.86vw, 0.9rem);
+  line-height: 1.4;
   letter-spacing: -0.012em;
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.88);
+  color: #b4b4ae;
 }
 
 @media (max-width: 1024px) {
   .belief-pillars-grid {
+    max-width: 100%;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: clamp(1.5rem, 4vw, 2.5rem);
-    margin-top: clamp(1.75rem, 4vh, 2.75rem);
+    column-gap: clamp(1.4rem, 3.8vw, 2.4rem);
+    margin-top: clamp(2rem, 4.5vh, 3rem);
   }
 
   .belief-pillar__title {
-    font-size: clamp(0.95rem, 1.6vw, 1.08rem);
+    font-size: clamp(0.88rem, 1.45vw, 1.02rem);
   }
 
   .belief-pillar__body {
-    font-size: clamp(0.86rem, 1.4vw, 0.95rem);
+    font-size: clamp(0.8rem, 1.3vw, 0.9rem);
   }
 }
 
@@ -583,6 +583,15 @@ body {
   border-bottom-color: var(--hairline-focus);
 }
 
+.form-input:-webkit-autofill,
+.form-input:-webkit-autofill:hover,
+.form-input:-webkit-autofill:focus,
+.form-textarea:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  -webkit-box-shadow: 0 0 0 1000px #050505 inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
 .form-error {
   margin: 0.35rem 0 0.9rem;
   font-size: 0.84rem;
@@ -730,29 +739,32 @@ body {
   }
 
   .belief-black-panel {
-    padding: 4.8rem 6vw 2.75rem;
+    padding: 4.6rem 5vw 2.25rem;
   }
 
   .belief-assembled-headline {
-    font-size: clamp(1.22rem, 5.2vw, 1.85rem);
-    line-height: 1.08;
-    letter-spacing: -0.024em;
+    font-size: clamp(1.36rem, 5.2vw, 1.9rem);
+    line-height: 1.04;
+    letter-spacing: -0.028em;
+    font-weight: 500;
   }
 
   .belief-pillars-grid {
-    margin-top: 1.45rem;
-    grid-template-columns: 1fr;
-    row-gap: 1.25rem;
+    margin-top: clamp(1.6rem, 3.8vh, 2.25rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(0.9rem, 3.8vw, 1.35rem);
+    row-gap: clamp(1.25rem, 3vh, 1.75rem);
   }
 
   .belief-pillar__title {
-    margin-bottom: 0.35rem;
-    font-size: 0.95rem;
+    margin-bottom: 0.38rem;
+    font-size: clamp(0.76rem, 3.15vw, 0.88rem);
+    line-height: 1.24;
   }
 
   .belief-pillar__body {
-    font-size: 0.86rem;
-    line-height: 1.4;
+    font-size: clamp(0.7rem, 2.8vw, 0.8rem);
+    line-height: 1.38;
   }
 
   .node-size--focal {

@@ -174,15 +174,20 @@ export function JoiningSection({
 
       {isFormOpen && !submitted && (
         <form className="join-form" onSubmit={handleSubmit} noValidate>
-          {/* Offscreen honeypot field for basic automated spam filtering */}
+          {/* Offscreen honeypot field for automated spam filtering (readOnly until focused prevents browser autofill false positives) */}
           <div className="form-honeypot" aria-hidden="true">
-            <label htmlFor="join-company">company</label>
+            <label htmlFor="studio-extra-check">leave blank</label>
             <input
-              id="join-company"
+              id="studio-extra-check"
+              name="hp_extra_check"
               type="text"
               tabIndex={-1}
-              autoComplete="off"
+              autoComplete="new-password"
+              readOnly
               value={honeypot}
+              onFocus={(e) => {
+                e.currentTarget.readOnly = false;
+              }}
               onChange={(e) => setHoneypot(e.target.value)}
             />
           </div>
