@@ -72,7 +72,7 @@ const BRAND_FRAMES: ReadonlyArray<{
 ];
 
 const COLUMN_COUNT = 8;
-const LINES_PER_COLUMN = 56;
+const LINES_PER_COLUMN = 140;
 
 function buildArchiveColumns(): string[][] {
   const columns: string[][] = [];
