@@ -21,12 +21,12 @@ interface BeliefPillar {
 }
 
 const HEADLINE_TEXT =
-  'A MULTIDISCIPLINARY CREATIVE STUDIO & CREATIVE INTELLIGENCE PLATFORM MAKING COOL SHIT THAT PERFORMS';
+  'A multidisciplinary creative studio & creative intelligence platform making cool shit that elevates the game & leaves a mark.';
 
 const BELIEF_PILLARS: readonly BeliefPillar[] = [
   {
     id: 'project-based-teams',
-    title: 'Project-Based Teams',
+    title: ' Introducing Fractional Artist Teams',
     body: 'Artists build flexible, project-based teams by bringing together the right talent when they need it — without traditional label commitments or long-term management contracts.',
     tags: [
       'Creative Direction',
@@ -37,19 +37,19 @@ const BELIEF_PILLARS: readonly BeliefPillar[] = [
   },
   {
     id: 'geographic-audience',
-    title: 'Geographic Audience → Global Reach',
-    body: 'A thousand dedicated local fans can be more valuable than a hundred thousand scattered worldwide. Build a strong community first. Let global reach follow.',
+    title: 'Elevating Local Cultures',
+    body: 'A thousand dedicated local audience can be more valuable than a hundred thousand scattered worldwide. Build a strong community first. Let global reach follow.',
     tags: ['Community Building', 'Local Culture', 'Audience Growth'],
   },
   {
     id: 'artist-development',
-    title: 'Artist Development',
-    body: "Develop craft and audience together. Let fans discover an artist's journey, grow alongside them, and become invested in their evolution.",
+    title: 'Evolving Artists',
+    body: "Develop craft and audience together. Let audience discover an artist's journey, grow alongside them, and become invested in their evolution.",
     tags: ['Creative Development', 'Artist Strategy', 'Audience Building'],
   },
   {
     id: 'irl-experiences',
-    title: 'IRL Experiences',
+    title: 'Creating IRL Experiences',
     body: 'Create real-world experiences that bring people together, spark connection, and leave lasting memories long after the moment has passed.',
     tags: ['Live Experiences', 'Event Design', 'Installations', 'Community'],
   },
@@ -232,9 +232,8 @@ export function BeliefSequence({
                     <h2 className="belief-pillar__title">
                       <span
                         data-belief-heading-id={pillar.id}
-                        className={`belief-pillar__title-text${
-                          isTapActive ? ' belief-pillar__title-text--active' : ''
-                        }`}
+                        className={`belief-pillar__title-text${isTapActive ? ' belief-pillar__title-text--active' : ''
+                          }`}
                         style={{
                           pointerEvents: titlesInteractive ? 'auto' : 'none',
                         }}

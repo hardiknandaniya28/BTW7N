@@ -144,11 +144,11 @@ body {
   margin: 0;
   max-width: min(94vw, 108rem);
   font-size: clamp(1.95rem, 4.6vw, 5.45rem);
-  line-height: 0.96;
+  line-height: 1;
   letter-spacing: -0.04em;
   font-weight: 700;
   color: #d4d4d0;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .distort-word {
@@ -819,7 +819,7 @@ body {
 
   .belief-assembled-headline {
     font-size: clamp(1.42rem, 5.5vw, 1.98rem);
-    line-height: 0.98;
+    line-height: 1.02;
     letter-spacing: -0.034em;
     font-weight: 700;
   }
