@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import test from 'node:test';
 import { handleJoinRequest, RateLimiter } from '../server/joinHandler.ts';
+import joinDefaultHandler from '../api/join.mjs';
 import { retryWelcomeEmails } from '../server/retryEmails.ts';
 import {
   buildWelcomeEmailContent,
@@ -546,4 +547,26 @@ test('Security: Rejects placeholder AIRTABLE_BASE_ID, honeypot bots, and rate li
     rateLimiter: limiter,
   });
   assert.equal(resBot.statusCode, 400);
+});
+
+test('Vercel bundled api/join.mjs executes cleanly without missing imports and returns JSON errors safely', async () => {
+  const reqBuffer = new EventEmitter();
+  reqBuffer.method = 'POST';
+  reqBuffer.headers = { 'x-forwarded-for': '10.0.0.99', 'content-type': 'application/json' };
+  reqBuffer.socket = { remoteAddress: '10.0.0.99' };
+  reqBuffer.body = Buffer.from(
+    JSON.stringify({ name: '', email: 'ada@example.com', practice: 'art', explore: 'ok', consent: true }),
+    'utf8',
+  );
+  const resBuffer = createMockRes();
+  await joinDefaultHandler(reqBuffer, resBuffer);
+  assert.equal(resBuffer.statusCode, 400);
+  assert.equal(resBuffer.json().error, 'please share your name.');
+
+  const reqGet = createMockReq('GET', undefined, '10.0.0.100');
+  const resGet = createMockRes();
+  await joinDefaultHandler(reqGet, resGet);
+  assert.equal(resGet.statusCode, 405);
+  assert.equal(resGet.json().ok, false);
+  assert.equal(resGet.json().error, 'method not allowed.');
 });

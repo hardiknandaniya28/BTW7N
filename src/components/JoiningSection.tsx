@@ -101,17 +101,19 @@ export function JoiningSection({
       };
 
       if (!res.ok || !data.ok) {
+        const contactHint = CONTACT_EMAIL ? ` or write to ${CONTACT_EMAIL}` : '';
         setError(
           data.error ||
-            `could not send right now. your note is still here — please retry or write to ${CONTACT_EMAIL}.`,
+            `could not send right now. your note is still here — please retry${contactHint}.`,
         );
         return;
       }
 
       setSubmitted(true);
     } catch {
+      const contactHint = CONTACT_EMAIL ? ` or write to ${CONTACT_EMAIL}` : '';
       setError(
-        `connection failed. your text has been preserved — please retry in a moment or write to ${CONTACT_EMAIL}.`,
+        `connection failed. your text has been preserved — please retry in a moment${contactHint}.`,
       );
     } finally {
       setSubmitting(false);

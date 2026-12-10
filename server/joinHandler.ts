@@ -108,11 +108,29 @@ function sendJson(
 
 async function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
   const existingBody = (req as IncomingMessage & { body?: unknown }).body;
-  if (existingBody && typeof existingBody === 'object') {
+  if (Buffer.isBuffer(existingBody)) {
+    const raw = existingBody.toString('utf8').trim();
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw Object.assign(new Error('Invalid JSON object'), { statusCode: 400 });
+    }
+    return parsed as Record<string, unknown>;
+  }
+  if (existingBody && typeof existingBody === 'object' && !Array.isArray(existingBody)) {
     return existingBody as Record<string, unknown>;
   }
+  if (Array.isArray(existingBody)) {
+    throw Object.assign(new Error('Invalid JSON object'), { statusCode: 400 });
+  }
   if (typeof existingBody === 'string') {
-    return JSON.parse(existingBody) as Record<string, unknown>;
+    const trimmed = existingBody.trim();
+    if (!trimmed) return {};
+    const parsed = JSON.parse(trimmed);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw Object.assign(new Error('Invalid JSON object'), { statusCode: 400 });
+    }
+    return parsed as Record<string, unknown>;
   }
 
   return new Promise((resolve, reject) => {

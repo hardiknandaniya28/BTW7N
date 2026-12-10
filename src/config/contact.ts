@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+
 /**
  * Frontend submission configuration.
  *
@@ -7,4 +9,8 @@
  */
 export const FORM_ENDPOINT = '/api/join';
 
-export const CONTACT_EMAIL = 'hello@example.com';
+const configuredEmail = (import.meta.env.VITE_CONTACT_EMAIL ?? '').trim();
+export const CONTACT_EMAIL =
+  configuredEmail && !/@example\.com$/i.test(configuredEmail)
+    ? configuredEmail
+    : '';
