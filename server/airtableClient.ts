@@ -20,16 +20,6 @@ export interface AirtableRecord {
   fields: Record<string, unknown>;
 }
 
-export type WelcomeEmailStatus = 'Pending' | 'Sent' | 'Failed';
-
-export interface EmailTrackingUpdate {
-  status: WelcomeEmailStatus;
-  lastAttemptIso: string;
-  sentAtIso?: string;
-  resendEmailId?: string;
-  errorMessage?: string;
-}
-
 export class AirtableError extends Error {
   readonly status: number;
   readonly code?: string;
@@ -104,8 +94,6 @@ export async function findPeopleByEmail(
   params.set('filterByFormula', formula);
   params.set('maxRecords', '10');
   params.append('fields[]', 'Email');
-  params.append('fields[]', 'Welcome Email Status');
-  params.append('fields[]', 'Resend Email ID');
 
   const data = await airtableRequest<{ records?: AirtableRecord[] }>(
     config,
@@ -120,7 +108,6 @@ export async function createPersonRecord(
   config: AirtableConfig,
   payload: PersonSubmissionPayload,
   existingRecords: AirtableRecord[],
-  skipWelcomeEmail: boolean,
 ): Promise<{ person: AirtableRecord; activityLogged: boolean }> {
   const primaryDiscipline = payload.practice.slice(0, 120);
   const existingMatchCount = existingRecords.length;
@@ -135,15 +122,9 @@ export async function createPersonRecord(
     'Relationship Status': 'New Submission',
   };
 
-  if (!skipWelcomeEmail) {
-    fields['Welcome Email Status'] = 'Pending';
-  }
-
   if (existingMatchCount > 0) {
-    const duplicateNote = `[System] Potential duplicate email detected (${existingMatchCount} earlier profile${existingMatchCount > 1 ? 's' : ''} matched ${payload.email} on ${payload.submissionDate}). Created as a separate record so existing notes remain untouched.`;
-    fields['Internal Notes'] = skipWelcomeEmail
-      ? `${duplicateNote} Welcome email was skipped because a welcome letter was already sent to this email address.`
-      : duplicateNote;
+    fields['Internal Notes'] =
+      `[System] Potential duplicate email detected (${existingMatchCount} earlier profile${existingMatchCount > 1 ? 's' : ''} matched ${payload.email} on ${payload.submissionDate}). Created as a separate record so existing notes remain untouched.`;
   }
 
   const person = await airtableRequest<AirtableRecord>(
@@ -191,92 +172,4 @@ export async function createPersonRecord(
   }
 
   return { person, activityLogged };
-}
-
-export async function updatePersonEmailTracking(
-  config: AirtableConfig,
-  recordId: string,
-  update: EmailTrackingUpdate,
-): Promise<void> {
-  const fields: Record<string, unknown> = {
-    'Welcome Email Status': update.status,
-    'Last Email Attempt': update.lastAttemptIso,
-    'Email Error': update.errorMessage ?? '',
-  };
-
-  if (update.sentAtIso) {
-    fields['Welcome Email Sent At'] = update.sentAtIso;
-  }
-  if (update.resendEmailId) {
-    fields['Resend Email ID'] = update.resendEmailId;
-  }
-
-  await airtableRequest<AirtableRecord>(
-    config,
-    `${encodeURIComponent(config.peopleTable)}/${encodeURIComponent(recordId)}`,
-    {
-      method: 'PATCH',
-      body: JSON.stringify({
-        fields,
-        typecast: true,
-      }),
-    },
-  );
-}
-
-export async function logEmailActivity(
-  config: AirtableConfig,
-  personId: string,
-  description: string,
-  dateIso: string,
-): Promise<void> {
-  if (!config.activitiesTable) return;
-  try {
-    await airtableRequest<AirtableRecord>(
-      config,
-      encodeURIComponent(config.activitiesTable),
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          fields: {
-            'Activity Type': 'Outreach',
-            'Related Person': [personId],
-            'Activity Description': description,
-            Date: dateIso,
-            'Created By': 'Welcome Email System',
-          },
-          typecast: true,
-        }),
-      },
-    );
-  } catch (err) {
-    console.warn('[airtable] Failed to log welcome email activity:', err);
-  }
-}
-
-export async function findPeopleNeedingEmailRetry(
-  config: AirtableConfig,
-  specificRecordId?: string,
-): Promise<AirtableRecord[]> {
-  if (specificRecordId) {
-    const rec = await airtableRequest<AirtableRecord>(
-      config,
-      `${encodeURIComponent(config.peopleTable)}/${encodeURIComponent(specificRecordId)}`,
-      { method: 'GET' },
-    );
-    return [rec];
-  }
-
-  const params = new URLSearchParams({
-    filterByFormula: `{Welcome Email Status}='Failed'`,
-    maxRecords: '50',
-  });
-
-  const data = await airtableRequest<{ records?: AirtableRecord[] }>(
-    config,
-    `${encodeURIComponent(config.peopleTable)}?${params.toString()}`,
-    { method: 'GET' },
-  );
-
-  return data.records ?? [];
 }

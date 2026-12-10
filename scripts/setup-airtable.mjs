@@ -103,21 +103,6 @@ const TABLE_SCHEMAS = [
       { name: 'Internal Notes', type: 'multilineText' },
       { name: 'Last Contacted', type: 'date', options: ISO_DATE_OPTIONS },
       { name: 'Follow-up Date', type: 'date', options: ISO_DATE_OPTIONS },
-      {
-        name: 'Welcome Email Status',
-        type: 'singleSelect',
-        options: {
-          choices: [
-            { name: 'Pending' },
-            { name: 'Sent' },
-            { name: 'Failed' },
-          ],
-        },
-      },
-      { name: 'Welcome Email Sent At', type: 'dateTime', options: ISO_DATETIME_OPTIONS },
-      { name: 'Resend Email ID', type: 'singleLineText' },
-      { name: 'Email Error', type: 'multilineText' },
-      { name: 'Last Email Attempt', type: 'dateTime', options: ISO_DATETIME_OPTIONS },
     ],
   },
   {

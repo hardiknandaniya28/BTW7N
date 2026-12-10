@@ -5,13 +5,7 @@ import {
   createPersonRecord,
   findPeopleByEmail,
   isValidAirtableBaseId,
-  logEmailActivity,
-  updatePersonEmailTracking,
 } from './airtableClient.ts';
-import {
-  ResendEmailError,
-  sendWelcomeEmailWithResend,
-} from './welcomeEmail.ts';
 
 export interface JoinEnv {
   NODE_ENV?: string;
@@ -19,12 +13,6 @@ export interface JoinEnv {
   AIRTABLE_BASE_ID?: string;
   AIRTABLE_PEOPLE_TABLE?: string;
   AIRTABLE_ACTIVITIES_TABLE?: string;
-  RESEND_API_KEY?: string;
-  EMAIL_FROM?: string;
-  EMAIL_REPLY_TO?: string;
-  STUDIO_WEBSITE_URL?: string;
-  RESEND_DEV_TEST_MODE?: string;
-  RESEND_TEST_ACCOUNT_EMAIL?: string;
 }
 
 export interface JoinHandlerDeps {
@@ -290,21 +278,14 @@ export async function handleJoinRequest(
 
   let createdPersonId = '';
   let duplicateDetected = false;
-  let alreadyWelcomed = false;
   let activityLogged = false;
 
-  const attemptTimestamp = new Date(nowFn()).toISOString();
-  const submissionDate = attemptTimestamp.slice(0, 10);
+  const submissionDate = new Date(nowFn()).toISOString().slice(0, 10);
 
-  // Step 3: Create the Airtable PEOPLE record first (never send email before Airtable succeeds)
+  // Create the Airtable PEOPLE record and flag potential duplicate emails
   try {
     const existing = await findPeopleByEmail(config, email);
     duplicateDetected = existing.length > 0;
-    alreadyWelcomed = existing.some(
-      (rec) =>
-        rec.fields['Welcome Email Status'] === 'Sent' ||
-        Boolean(rec.fields['Resend Email ID']),
-    );
 
     const created = await createPersonRecord(
       config,
@@ -316,7 +297,6 @@ export async function handleJoinRequest(
         submissionDate,
       },
       existing,
-      alreadyWelcomed,
     );
 
     createdPersonId = created.person.id;
@@ -336,162 +316,10 @@ export async function handleJoinRequest(
     return;
   }
 
-  // Step 4-6: Only after Airtable succeeds, send personalized welcome email via Resend
-  // unless an earlier profile with the same email already received a welcome email.
-  let welcomeEmailStatus: 'Sent' | 'Pending' | 'Failed' | 'SkippedDuplicate' = 'Failed';
-
-  if (alreadyWelcomed) {
-    welcomeEmailStatus = 'SkippedDuplicate';
-  } else {
-    const resendApiKey = (env.RESEND_API_KEY ?? '').trim();
-    const emailFrom = (env.EMAIL_FROM ?? '').trim();
-    const emailReplyTo = (env.EMAIL_REPLY_TO ?? '').trim() || undefined;
-    const websiteUrl = (env.STUDIO_WEBSITE_URL ?? '').trim() || undefined;
-
-    // Development test mode ONLY applies outside production when explicitly enabled
-    const isProduction = (env.NODE_ENV ?? '').trim().toLowerCase() === 'production';
-    const devTestModeEnabled =
-      !isProduction && (env.RESEND_DEV_TEST_MODE ?? '').trim().toLowerCase() === 'true';
-    const devTestAccountEmail = devTestModeEnabled
-      ? (env.RESEND_TEST_ACCOUNT_EMAIL ?? '').trim().toLowerCase()
-      : '';
-    const validDevTestTarget =
-      devTestAccountEmail && EMAIL_REGEX.test(devTestAccountEmail)
-        ? devTestAccountEmail
-        : undefined;
-
-    if (!resendApiKey || !emailFrom) {
-      const configMsg =
-        'Welcome email skipped: RESEND_API_KEY or EMAIL_FROM is not configured.';
-      console.warn('[join-api]', configMsg);
-      try {
-        await updatePersonEmailTracking(config, createdPersonId, {
-          status: 'Failed',
-          lastAttemptIso: attemptTimestamp,
-          errorMessage: configMsg,
-        });
-      } catch (trackErr) {
-        console.warn('[join-api] Failed to update email error tracking:', trackErr);
-      }
-    } else if (devTestModeEnabled && !validDevTestTarget) {
-      const missingTestEmailMsg =
-        'RESEND_DEV_TEST_MODE is enabled, but RESEND_TEST_ACCOUNT_EMAIL is missing or invalid.';
-      console.warn('[join-api]', missingTestEmailMsg);
-      try {
-        await updatePersonEmailTracking(config, createdPersonId, {
-          status: 'Failed',
-          lastAttemptIso: attemptTimestamp,
-          errorMessage: missingTestEmailMsg,
-        });
-      } catch (trackErr) {
-        console.warn('[join-api] Failed to update email error tracking:', trackErr);
-      }
-    } else {
-      try {
-        const { result, content, deliveredTo, usedDevTestRedirect } =
-          await sendWelcomeEmailWithResend(
-            {
-              apiKey: resendApiKey,
-              from: emailFrom,
-              replyTo: emailReplyTo,
-              websiteUrl,
-              devTestAccountEmail: validDevTestTarget,
-              fetchImpl: deps.fetchImpl,
-            },
-            {
-              recordId: createdPersonId,
-              fullName,
-              email,
-              practice,
-              introduction,
-            },
-          );
-
-        const sentAtIso = new Date(nowFn()).toISOString();
-
-        if (usedDevTestRedirect) {
-          // Keep accurate status: preview went to dev inbox, real applicant still awaits verified domain
-          welcomeEmailStatus = 'Pending';
-          try {
-            await updatePersonEmailTracking(config, createdPersonId, {
-              status: 'Pending',
-              lastAttemptIso: sentAtIso,
-              resendEmailId: result.id,
-              errorMessage: `[DEV TEST MODE] Preview routed to ${deliveredTo} while domain is unverified. Real applicant (${email}) has not been emailed yet.`,
-            });
-            await logEmailActivity(
-              config,
-              createdPersonId,
-              `[DEV TEST MODE] Welcome email preview (${content.category}) routed to ${deliveredTo}; applicant email (${email}) preserved.`,
-              sentAtIso.slice(0, 10),
-            );
-          } catch (trackErr) {
-            console.warn('[join-api] Dev preview sent, but failed to log status in Airtable:', trackErr);
-          }
-        } else {
-          welcomeEmailStatus = 'Sent';
-          try {
-            await updatePersonEmailTracking(config, createdPersonId, {
-              status: 'Sent',
-              sentAtIso,
-              lastAttemptIso: sentAtIso,
-              resendEmailId: result.id,
-              errorMessage: '',
-            });
-            await logEmailActivity(
-              config,
-              createdPersonId,
-              `Personalized welcome email sent to ${deliveredTo} (${content.category}) via Resend (${result.id || 'no-id'}).`,
-              sentAtIso.slice(0, 10),
-            );
-          } catch (trackErr) {
-            console.warn('[join-api] Email sent, but failed to log status in Airtable:', trackErr);
-          }
-        }
-      } catch (err) {
-        const rawError =
-          err instanceof ResendEmailError
-            ? `Resend error (${err.status}): ${err.message}`
-            : err instanceof Error
-              ? err.message
-              : String(err);
-
-        const isDomainRestriction =
-          err instanceof ResendEmailError && err.status === 403;
-        const errorMessage = isDomainRestriction
-          ? `${rawError} — Verify a custom sending domain in Resend to deliver directly to ${email}, or enable RESEND_DEV_TEST_MODE locally.`
-          : rawError;
-
-        console.error('[join-api] Welcome email delivery failed:', errorMessage);
-        welcomeEmailStatus = 'Failed';
-
-        const failIso = new Date(nowFn()).toISOString();
-        try {
-          await updatePersonEmailTracking(config, createdPersonId, {
-            status: 'Failed',
-            lastAttemptIso: failIso,
-            errorMessage: errorMessage.slice(0, 1000),
-          });
-          if (isDomainRestriction) {
-            await logEmailActivity(
-              config,
-              createdPersonId,
-              `Welcome email to ${email} rejected by Resend (403 domain restriction). Airtable profile preserved for retry.`,
-              failIso.slice(0, 10),
-            );
-          }
-        } catch (trackErr) {
-          console.warn('[join-api] Failed to record email error in Airtable:', trackErr);
-        }
-      }
-    }
-  }
-
   sendJson(res, 201, {
     ok: true,
     id: createdPersonId,
     duplicateDetected,
     activityLogged,
-    welcomeEmailStatus,
   });
 }

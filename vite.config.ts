@@ -15,13 +15,6 @@ function studioApiPlugin(): Plugin {
       AIRTABLE_PEOPLE_TABLE: loaded.AIRTABLE_PEOPLE_TABLE || process.env.AIRTABLE_PEOPLE_TABLE,
       AIRTABLE_ACTIVITIES_TABLE:
         loaded.AIRTABLE_ACTIVITIES_TABLE || process.env.AIRTABLE_ACTIVITIES_TABLE,
-      RESEND_API_KEY: loaded.RESEND_API_KEY || process.env.RESEND_API_KEY,
-      EMAIL_FROM: loaded.EMAIL_FROM || process.env.EMAIL_FROM,
-      EMAIL_REPLY_TO: loaded.EMAIL_REPLY_TO || process.env.EMAIL_REPLY_TO,
-      STUDIO_WEBSITE_URL: loaded.STUDIO_WEBSITE_URL || process.env.STUDIO_WEBSITE_URL,
-      RESEND_DEV_TEST_MODE: loaded.RESEND_DEV_TEST_MODE || process.env.RESEND_DEV_TEST_MODE,
-      RESEND_TEST_ACCOUNT_EMAIL:
-        loaded.RESEND_TEST_ACCOUNT_EMAIL || process.env.RESEND_TEST_ACCOUNT_EMAIL,
     };
   };
 
