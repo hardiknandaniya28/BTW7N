@@ -57,24 +57,37 @@ export function BeliefSequence({
       : 0
     : smoothstep(0.04, 0.92, transitionProgress);
 
-  // Phase 1 (0.00 -> 0.36): 3D gallery overhead-to-corridor camera descent.
-  // Phase 2 (0.36 -> 0.45): gallery lifts while the pure black Belief canvas rises smoothly.
-  const galleryShiftT = smoothstep(0.36, 0.45, scrollProgress);
+  // Stage 1 (0.00 -> 0.30): 3D gallery overhead-to-corridor descent.
+  // Stage 2-4 (0.30 -> 0.68): camera enters centered BTW7N display, expands into pure black, reveals Belief.
+  const rawPortalT = Math.min(1, Math.max(0, (scrollProgress - 0.3) / 0.38));
 
-  // Gentle vertical compensation on compact screens
-  const withinScrollT = smoothstep(0.48, 0.92, scrollProgress);
+  const panelOpacity = prefersReducedMotion
+    ? smoothstep(0.3, 0.68, scrollProgress)
+    : smoothstep(0.56, 0.74, rawPortalT);
+  const bgTypoRevealT = prefersReducedMotion
+    ? panelOpacity
+    : smoothstep(0.66, 0.92, rawPortalT);
+  const headlineRevealT = prefersReducedMotion
+    ? panelOpacity
+    : smoothstep(0.74, 1.0, rawPortalT);
+
+  // Gentle vertical compensation on compact screens once Belief is settled
+  const withinScrollT = smoothstep(0.7, 0.96, scrollProgress);
   const flowTranslatePx = -flowOverflowPx * withinScrollT;
 
   const isRevealingOrVisible = transitionProgress > 0.005;
-  const isCanvasVisible = galleryShiftT > 0.01;
-  const isCtaInteractive = galleryShiftT > 0.5 && !isFormOpen;
-  const galleryYPercent = prefersReducedMotion
-    ? 0
-    : (1 - beliefEnterT) * 4 - galleryShiftT * 76;
-  const galleryScale = prefersReducedMotion ? 1 : 0.97 + 0.03 * beliefEnterT;
-  const curtainYPercent = prefersReducedMotion ? 0 : (1 - galleryShiftT) * 100;
+  const isCanvasVisible = panelOpacity > 0.005;
+  const isCtaInteractive = headlineRevealT > 0.6 && !isFormOpen;
 
-  const galleryActive = transitionProgress > 0.005 && galleryShiftT < 0.99;
+  const galleryYPercent = prefersReducedMotion ? 0 : (1 - beliefEnterT) * 4;
+  const galleryScale = prefersReducedMotion ? 1 : 0.97 + 0.03 * beliefEnterT;
+  const galleryOpacity = prefersReducedMotion
+    ? 1 - panelOpacity
+    : 1 - smoothstep(0.72, 0.92, rawPortalT);
+
+  const galleryActive =
+    transitionProgress > 0.005 &&
+    (prefersReducedMotion ? panelOpacity < 0.99 : rawPortalT < 0.92);
 
   return (
     <section
@@ -87,11 +100,13 @@ export function BeliefSequence({
       }}
       aria-hidden={!isRevealingOrVisible}
     >
-      {/* Upper 3D Architectural Gallery Corridor */}
+      {/* Upper 3D Architectural Gallery Corridor -> Portal Push-In */}
       <div
         className="belief-gallery-wrap"
         style={{
+          opacity: galleryOpacity,
           transform: `translate3d(0, ${galleryYPercent.toFixed(2)}%, 0) scale(${galleryScale.toFixed(4)})`,
+          visibility: galleryOpacity > 0.005 ? 'visible' : 'hidden',
         }}
       >
         <GalleryScene
@@ -102,13 +117,13 @@ export function BeliefSequence({
         />
       </div>
 
-      {/* Pure Black Belief Canvas */}
+      {/* Pure Black Belief Canvas Emerging Synchronously from the Expanded Screen */}
       <div
         ref={panelRef}
         className="belief-black-panel"
         style={{
-          transform: `translate3d(0, ${curtainYPercent.toFixed(2)}%, 0)`,
-          opacity: prefersReducedMotion ? galleryShiftT : 1,
+          opacity: panelOpacity,
+          visibility: isCanvasVisible ? 'visible' : 'hidden',
           pointerEvents: isCtaInteractive ? 'auto' : 'none',
         }}
       >
@@ -121,7 +136,16 @@ export function BeliefSequence({
           }}
         >
           {/* Oversized cropped background typography (layered CSS motion depth) */}
-          <div className="belief-typo-bg" aria-hidden="true">
+          <div
+            className="belief-typo-bg"
+            aria-hidden="true"
+            style={{
+              opacity: bgTypoRevealT,
+              transform: prefersReducedMotion
+                ? undefined
+                : `scale(${(0.97 + 0.03 * bgTypoRevealT).toFixed(4)})`,
+            }}
+          >
             <span className="belief-typo-bg__band belief-typo-bg__band--top">
               Artist development
             </span>
@@ -141,7 +165,15 @@ export function BeliefSequence({
           </div>
 
           {/* Belief Headline + Single Minimal CTA */}
-          <div className="belief-unified-column">
+          <div
+            className="belief-unified-column"
+            style={{
+              opacity: headlineRevealT,
+              transform: prefersReducedMotion
+                ? undefined
+                : `translate3d(0, ${((1 - headlineRevealT) * 14).toFixed(2)}px, 0)`,
+            }}
+          >
             <div className="belief-statement-stage">
               <h1 className="belief-assembled-headline">{HEADLINE_TEXT}</h1>
             </div>

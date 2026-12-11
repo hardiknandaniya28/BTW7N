@@ -512,6 +512,7 @@ export function GalleryScene({
     }
 
     // --- Gallery Lighting (Smooth Architectural Wash + Overhead Rig Key) ---
+    // Keep references to lights & base colors for smooth Gallery-to-Belief portal darkening
     const ambient = new THREE.AmbientLight(0xffffff, 0.32);
     scene.add(ambient);
 
@@ -522,10 +523,12 @@ export function GalleryScene({
     scene.add(rigKeyLight.target);
 
     const wallFillZ = [-2.5, -7.5, -12.0];
+    const floorFillLights: THREE.PointLight[] = [];
     for (const wz of wallFillZ) {
       const floorLinearFill = new THREE.PointLight(0xe4e4e8, 3.2, 13, 1.3);
       floorLinearFill.position.set(0, 1.35, wz);
       scene.add(floorLinearFill);
+      floorFillLights.push(floorLinearFill);
     }
 
     const artSpot = new THREE.SpotLight(0xfffaf6, 18, 15, Math.PI * 0.36, 0.78, 1.1);
@@ -533,6 +536,15 @@ export function GalleryScene({
     artSpot.target.position.set(0, 1.92, -13.95);
     scene.add(artSpot);
     scene.add(artSpot.target);
+
+    const baseBgColor = new THREE.Color('#060607');
+    const portalBlackColor = new THREE.Color('#000000');
+    const wallBaseColor = new THREE.Color(0xd8d8d6);
+    const stripBaseColor = new THREE.Color(0xf5f5f3);
+    const stoolSideBaseColor = new THREE.Color(0x5c5d61);
+    const stoolTopBaseColor = new THREE.Color(0x9e9fa3);
+    const frameBaseColor = new THREE.Color(0xe6e6e4);
+    const screenWhiteColor = new THREE.Color(0xffffff);
 
     const handleResize = () => {
       const { w, h } = getSize();
@@ -545,7 +557,8 @@ export function GalleryScene({
     };
     window.addEventListener('resize', handleResize);
 
-    // Scroll-driven camera descent: high overhead (0.00) -> symmetrical eye-level (0.36)
+    // Stage 1 (0.00 -> 0.30): overhead corridor descent.
+    // Stage 2-3 (0.30 -> 0.68): cinematic push-in toward BTW7N screen, surrounding fade, full-screen black transformation.
     let rafId: number | null = null;
     let currentCamX = 0;
     let currentCamYOffset = 0;
@@ -554,16 +567,23 @@ export function GalleryScene({
 
     const render = () => {
       const s = scrollRef.current;
-      const descentT = prefersReducedMotion ? 1 : smoothstep(0.0, 0.36, s);
+      const descentT = prefersReducedMotion ? 1 : smoothstep(0.0, 0.3, s);
+      const rawPortalT = prefersReducedMotion
+        ? 0
+        : Math.min(1, Math.max(0, (s - 0.3) / 0.38));
 
-      // Gentle continuation push as gallery lifts to reveal black Belief panel
-      const scrollPush = prefersReducedMotion ? 0 : smoothstep(0.36, 0.62, s);
+      // Smooth eased push-in into the central BTW7N display
+      const camPushT = prefersReducedMotion ? 0 : smoothstep(0.0, 0.7, rawPortalT);
+      const wallFade = prefersReducedMotion ? 1 : 1 - smoothstep(0.08, 0.58, rawPortalT);
+      const expandT = prefersReducedMotion ? 0 : smoothstep(0.24, 0.72, rawPortalT);
+      const darkenT = prefersReducedMotion ? 0 : smoothstep(0.18, 0.64, rawPortalT);
+      const motionWeight = prefersReducedMotion ? 0 : 1 - smoothstep(0.22, 0.6, rawPortalT);
 
       const m = prefersReducedMotion
         ? { x: 0, y: 0, source: 'none' as const }
         : motionRef.current;
-      const xScale = m.source === 'gyro' ? 0.42 : 0.3;
-      const yScale = m.source === 'gyro' ? 0.2 : 0.12;
+      const xScale = (m.source === 'gyro' ? 0.42 : 0.3) * motionWeight;
+      const yScale = (m.source === 'gyro' ? 0.2 : 0.12) * motionWeight;
 
       const targetCamX = prefersReducedMotion ? 0 : m.x * xScale;
       const targetCamYOffset = prefersReducedMotion ? 0 : m.y * yScale;
@@ -575,11 +595,47 @@ export function GalleryScene({
       currentLookX += (targetLookX - currentLookX) * 0.08;
       currentLookYOffset += (targetLookYOffset - currentLookYOffset) * 0.08;
 
-      // Overhead tilt -> centered corridor eye-level
-      const baseCamY = 6.85 + (1.58 - 6.85) * descentT - scrollPush * 0.16;
-      const baseCamZ = -2.5 + (3.8 - -2.5) * descentT - scrollPush * 0.65;
-      const baseLookY = -0.2 + (1.72 - -0.2) * descentT;
-      const baseLookZ = -9.2 + (-13.95 - -9.2) * descentT;
+      // Overhead tilt -> symmetrical eye-level -> centered push-in entering the BTW7N screen
+      const corridorCamY = 6.85 + (1.58 - 6.85) * descentT;
+      const corridorCamZ = -2.5 + (3.8 - -2.5) * descentT;
+      const corridorLookY = -0.2 + (1.72 - -0.2) * descentT;
+      const corridorLookZ = -9.2 + (-13.95 - -9.2) * descentT;
+
+      const baseCamY = corridorCamY + (1.92 - corridorCamY) * camPushT;
+      const baseCamZ = corridorCamZ + (-12.35 - corridorCamZ) * camPushT;
+      const baseLookY = corridorLookY + (1.92 - corridorLookY) * camPushT;
+      const baseLookZ = corridorLookZ;
+
+      // Gradually dim gallery walls, floor reflection, and lights as camera focuses on the central display
+      ambient.intensity = 0.32 * wallFade;
+      rigKeyLight.intensity = 1.35 * wallFade;
+      for (const fillLight of floorFillLights) {
+        fillLight.intensity = 3.2 * wallFade;
+      }
+      artSpot.intensity = 18 * (1 - smoothstep(0.22, 0.72, rawPortalT));
+
+      leftWallMat.color.copy(wallBaseColor).lerp(portalBlackColor, 1 - wallFade);
+      rightWallMat.color.copy(wallBaseColor).lerp(portalBlackColor, 1 - wallFade);
+      stripMat.color.copy(stripBaseColor).lerp(portalBlackColor, 1 - wallFade);
+      stoolSideMat.color.copy(stoolSideBaseColor).lerp(portalBlackColor, 1 - wallFade);
+      stoolTopMat.color.copy(stoolTopBaseColor).lerp(portalBlackColor, 1 - wallFade);
+      floorOverlayMat.color.copy(screenWhiteColor).lerp(portalBlackColor, 1 - wallFade);
+      floorOverlayMat.opacity = 0.86 + 0.14 * (1 - wallFade);
+
+      // Expand central display smoothly past its frame and transition surface brightness into Belief black
+      const expandScale = 1 + 1.15 * expandT;
+      screenPlane.scale.set(expandScale, expandScale, 1);
+      screenPlane.position.z = 0.115 + 0.14 * expandT;
+      frameOuterMat.color.copy(frameBaseColor).lerp(portalBlackColor, darkenT);
+      screenMat.color.copy(screenWhiteColor).lerp(portalBlackColor, darkenT);
+      screenMat.emissiveIntensity = 0.36 * (1 - darkenT);
+
+      if (scene.background instanceof THREE.Color) {
+        scene.background.copy(baseBgColor).lerp(portalBlackColor, darkenT);
+      }
+      if (scene.fog instanceof THREE.Fog) {
+        scene.fog.color.copy(baseBgColor).lerp(portalBlackColor, darkenT);
+      }
 
       camera.position.set(currentCamX, baseCamY + currentCamYOffset, baseCamZ);
       camera.lookAt(currentLookX, baseLookY + currentLookYOffset, baseLookZ);

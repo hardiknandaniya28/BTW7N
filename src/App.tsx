@@ -92,7 +92,7 @@ function AppExperience({ isMobile, prefersReducedMotion }: AppExperienceProps) {
   useEffect(() => {
     const prev = prevProgressRef.current;
     prevProgressRef.current = scrollProgress;
-    if (isFormOpen && scrollProgress < prev && scrollProgress < 0.44) {
+    if (isFormOpen && scrollProgress < prev && scrollProgress < 0.56) {
       setIsFormOpen(false);
     }
   }, [isFormOpen, scrollProgress]);
@@ -169,7 +169,7 @@ function AppExperience({ isMobile, prefersReducedMotion }: AppExperienceProps) {
           <button
             type="button"
             className="canvas-cue canvas-cue--hero"
-            onClick={() => scrollToProgress(0.36)}
+            onClick={() => scrollToProgress(0.3)}
             aria-label="scroll to explore gallery"
           >
             scroll ↓

@@ -30,14 +30,14 @@ export function useScrollProgress(
       if (reducedMotion) {
         current = target;
       } else {
-        current += (target - current) * 0.14;
-        if (Math.abs(target - current) < 0.0008) {
+        current += (target - current) * 0.11;
+        if (Math.abs(target - current) < 0.0006) {
           current = target;
         }
       }
       setProgress(current);
 
-      if (Math.abs(target - current) >= 0.0008) {
+      if (Math.abs(target - current) >= 0.0006) {
         rafId = window.requestAnimationFrame(tick);
       } else {
         rafId = null;
