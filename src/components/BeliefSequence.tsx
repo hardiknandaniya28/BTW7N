@@ -123,17 +123,17 @@ export function BeliefSequence({
           {/* Oversized cropped background typography (layered CSS motion depth) */}
           <div className="belief-typo-bg" aria-hidden="true">
             <span className="belief-typo-bg__band belief-typo-bg__band--top">
-              multidisciplinary creative
+              Artist development
             </span>
             <span className="belief-typo-bg__band belief-typo-bg__band--hero">
-              <span className="belief-typo-bg__hero-line">making </span>
-              <span className="belief-typo-bg__hero-line">cool shit</span>
+              <span className="belief-typo-bg__hero-line">IRL</span>
+              <span className="belief-typo-bg__hero-line">Experiences</span>
             </span>
             <span className="belief-typo-bg__band belief-typo-bg__band--bridge">
-              elevates the game &amp; leaves a mark.
+              Fractional Teams.
             </span>
             <span className="belief-typo-bg__band belief-typo-bg__band--explore">
-              more to explore
+              Unconventional
             </span>
             <span className="belief-typo-bg__band belief-typo-bg__band--bottom">
               what doesn&apos;t exist yet

@@ -815,60 +815,6 @@ body {
   color: var(--ink);
 }
 
-/* Minimal top-right gyroscope / motion permission & toggle control */
-.motion-control {
-  position: absolute;
-  top: calc(4.8% - 0.65rem);
-  right: clamp(1.25rem, 2.8vw, 2.75rem);
-  z-index: 45;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.42rem;
-  min-height: 40px;
-  padding: 0.35rem 0;
-  border: none;
-  background: transparent;
-  color: rgba(241, 241, 237, 0.52);
-  font-family: inherit;
-  font-size: 0.74rem;
-  letter-spacing: 0.03em;
-  line-height: 1;
-  text-transform: lowercase;
-  cursor: pointer;
-  user-select: none;
-  text-shadow:
-    0 1px 10px rgba(0, 0, 0, 0.92),
-    0 0 2px rgba(0, 0, 0, 0.75);
-  transition: color 280ms var(--ease-calm), opacity 280ms var(--ease-calm);
-}
-
-.motion-control:hover {
-  color: var(--ink);
-}
-
-.motion-control:focus-visible {
-  outline: 1px solid var(--focus-ring);
-  outline-offset: 6px;
-}
-
-.motion-control--active {
-  color: rgba(241, 241, 237, 0.72);
-}
-
-.motion-control__dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 999px;
-  background-color: currentColor;
-  opacity: 0.42;
-  transition: opacity 280ms var(--ease-calm), transform 280ms var(--ease-calm);
-}
-
-.motion-control--active .motion-control__dot {
-  opacity: 0.95;
-  transform: scale(1.1);
-}
-
 /* Mobile recomposition */
 @media (max-width: 767px) {
   .canvas-track {
@@ -998,13 +944,6 @@ body {
     bottom: 2.5%;
     transform: none;
     padding-left: 0;
-  }
-
-  .motion-control {
-    top: calc(3.4% - 0.7rem);
-    right: 6vw;
-    min-height: 44px;
-    font-size: 0.76rem;
   }
 }
 

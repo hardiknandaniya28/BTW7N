@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BeliefSequence } from './components/BeliefSequence';
 import { JoiningSection } from './components/JoiningSection';
 import { LoadingIntro } from './components/LoadingIntro';
-import { MotionControl } from './components/MotionControl';
 import { MotionProvider } from './context/MotionContext';
 import { useScrollProgress } from './hooks/useScrollProgress';
 import { useViewport } from './hooks/useViewport';
@@ -147,9 +146,6 @@ function AppExperience({ isMobile, prefersReducedMotion }: AppExperienceProps) {
             onIntroSettled={handleIntroSettled}
           />
         )}
-
-        {/* Discreet gyroscope permission & toggle control (hidden while form modal is open) */}
-        <MotionControl hidden={isFormOpen} />
 
         {/* Belief Typographic Canvas + "Be part of it." CTA */}
         <BeliefSequence

@@ -120,13 +120,10 @@ function getScreenOrientationAngle(): number {
 function resolveInitialStatus(
   prefersReducedMotion: boolean,
   supported: boolean,
-  requiresPermission: boolean,
 ): MotionStatus {
   if (prefersReducedMotion) return 'reduced-motion';
   if (!supported) return 'unsupported';
   if (safeStorageGet('session', DENIED_SESSION_KEY) === '1') return 'denied';
-  if (safeStorageGet('local', DISABLED_STORAGE_KEY) === '1') return 'disabled';
-  if (requiresPermission) return 'needs-permission';
   return 'active';
 }
 
@@ -150,7 +147,7 @@ export function MotionProvider({
     clamp(defaultSensitivity, 0.1, 2),
   );
   const [status, setStatus] = useState<MotionStatus>(() =>
-    resolveInitialStatus(prefersReducedMotion, supported, requiresPermission),
+    resolveInitialStatus(prefersReducedMotion, supported),
   );
   const [hasGyroSignal, setHasGyroSignal] = useState(false);
 
@@ -285,10 +282,10 @@ export function MotionProvider({
 
     setStatus((prev) =>
       prev === 'reduced-motion'
-        ? resolveInitialStatus(false, supported, requiresPermission)
+        ? resolveInitialStatus(false, supported)
         : prev,
     );
-  }, [prefersReducedMotion, supported, requiresPermission, writeCssVars]);
+  }, [prefersReducedMotion, supported, writeCssVars]);
 
   // Centralized single DeviceOrientationEvent listener
   useEffect(() => {
@@ -360,6 +357,68 @@ export function MotionProvider({
       screenOrientation?.removeEventListener?.('change', onOrientationOrVisibilityReset);
     };
   }, [prefersReducedMotion, supported, status, ensureLoop]);
+
+  // On permission-gated browsers (e.g. iOS Safari) where gyro hasn't arrived yet,
+  // unlock DeviceOrientationEvent silently on the first genuine user gesture without any extra button UI.
+  useEffect(() => {
+    if (
+      prefersReducedMotion ||
+      !supported ||
+      !requiresPermission ||
+      status !== 'active' ||
+      hasGyroSignal ||
+      !isTouchCapable
+    ) {
+      return;
+    }
+
+    let attempted = false;
+    const ctor = window.DeviceOrientationEvent as unknown as
+      | DeviceOrientationEventWithPermission
+      | undefined;
+
+    const cleanup = () => {
+      window.removeEventListener('pointerdown', onFirstGesture, true);
+      window.removeEventListener('touchend', onFirstGesture, true);
+      window.removeEventListener('click', onFirstGesture, true);
+    };
+
+    const onFirstGesture = () => {
+      if (attempted || hasGyroSignalRef.current) {
+        cleanup();
+        return;
+      }
+      attempted = true;
+      cleanup();
+      void ctor
+        ?.requestPermission?.()
+        .then((result) => {
+          if (result === 'granted') {
+            baselineRef.current = null;
+            safeStorageSet('session', DENIED_SESSION_KEY, null);
+          } else {
+            safeStorageSet('session', DENIED_SESSION_KEY, '1');
+            setStatus('denied');
+          }
+        })
+        .catch(() => {
+          // Ignore non-gesture / unsupported rejection quietly without blocking site interaction
+        });
+    };
+
+    window.addEventListener('pointerdown', onFirstGesture, { passive: true, capture: true });
+    window.addEventListener('touchend', onFirstGesture, { passive: true, capture: true });
+    window.addEventListener('click', onFirstGesture, { passive: true, capture: true });
+
+    return cleanup;
+  }, [
+    prefersReducedMotion,
+    supported,
+    requiresPermission,
+    status,
+    hasGyroSignal,
+    isTouchCapable,
+  ]);
 
   // Desktop fine-pointer parallax fallback inside the same unified controller
   useEffect(() => {
