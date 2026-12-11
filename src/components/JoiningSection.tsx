@@ -112,7 +112,7 @@ export function JoiningSection({
         const contactHint = CONTACT_EMAIL ? ` or write to ${CONTACT_EMAIL}` : '';
         setError(
           data.error ||
-            `could not send right now. your note is still here — please retry${contactHint}.`,
+          `could not send right now. your note is still here — please retry${contactHint}.`,
         );
         return;
       }
@@ -255,8 +255,7 @@ export function JoiningSection({
           <div className="handoff-state" role="status">
             <p className="handoff-state__title">received.</p>
             <p className="handoff-state__body">
-              thank you for opening this conversation. your note has been stored
-              privately for review.
+              We're glad you found your way here. We've got your note, and we're looking forward to getting to know you and seeing what we might create together.
             </p>
             <div className="handoff-state__actions">
               <button type="button" className="quiet-link" onClick={handleReset}>

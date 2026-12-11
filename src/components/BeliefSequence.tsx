@@ -13,7 +13,7 @@ interface BeliefSequenceProps {
 }
 
 const HEADLINE_TEXT =
-  'A multidisciplinary creative studio & collective of multidimensional beings with infinite possibilities making cool shit that elevates the game & leaves a mark.';
+  'A multidisciplinary creative studio & collective of multidimensional beings with infinite possibilities, making cool shit that elevates the game & leaves a mark.';
 
 export function BeliefSequence({
   scrollProgress,
@@ -135,9 +135,13 @@ export function BeliefSequence({
             visibility: isCanvasVisible ? 'visible' : 'hidden',
           }}
         >
-          {/* Oversized cropped background typography (layered CSS motion depth) */}
+          {/* Oversized cropped background typography (ambient slow drift + gyro/pointer depth) */}
           <div
-            className="belief-typo-bg"
+            className={`belief-typo-bg ${
+              !isCanvasVisible || isFormOpen || prefersReducedMotion
+                ? 'belief-typo-bg--paused'
+                : ''
+            }`}
             aria-hidden="true"
             style={{
               opacity: bgTypoRevealT,

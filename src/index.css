@@ -152,6 +152,7 @@ body {
   pointer-events: none;
   user-select: none;
   will-change: transform;
+  --drift-scale: 1;
 }
 
 .belief-typo-bg__band {
@@ -162,6 +163,66 @@ body {
   letter-spacing: -0.055em;
   line-height: 0.84;
   transition: opacity 420ms var(--ease-calm);
+  will-change: transform, translate;
+}
+
+.belief-typo-bg--paused .belief-typo-bg__band {
+  animation-play-state: paused !important;
+}
+
+/* Pure horizontal sweep (25-45px range, 5-9s organic rhythm) */
+@keyframes beliefDriftTop {
+  0%,
+  100% {
+    translate: calc(-16px * var(--drift-scale)) 0px;
+  }
+  50% {
+    translate: calc(20px * var(--drift-scale)) 0px;
+  }
+}
+
+/* Dominant diagonal float across viewport horizon */
+@keyframes beliefDriftHero {
+  0%,
+  100% {
+    translate: calc(18px * var(--drift-scale)) calc(10px * var(--drift-scale));
+  }
+  50% {
+    translate: calc(-26px * var(--drift-scale)) calc(-14px * var(--drift-scale));
+  }
+}
+
+/* Counter-vertical float opposing horizontal & diagonal bands */
+@keyframes beliefDriftBridge {
+  0%,
+  100% {
+    translate: 0px calc(-14px * var(--drift-scale));
+  }
+  50% {
+    translate: 0px calc(15px * var(--drift-scale));
+  }
+}
+
+/* Opposing diagonal drift */
+@keyframes beliefDriftExplore {
+  0%,
+  100% {
+    translate: calc(-18px * var(--drift-scale)) calc(11px * var(--drift-scale));
+  }
+  50% {
+    translate: calc(22px * var(--drift-scale)) calc(-13px * var(--drift-scale));
+  }
+}
+
+/* Counter horizontal drift */
+@keyframes beliefDriftBottom {
+  0%,
+  100% {
+    translate: calc(15px * var(--drift-scale)) 0px;
+  }
+  50% {
+    translate: calc(-16px * var(--drift-scale)) 0px;
+  }
 }
 
 .belief-typo-bg__band--top {
@@ -171,7 +232,7 @@ body {
   font-weight: 700;
   color: rgba(241, 241, 237, 0.06);
   transform: translate3d(calc(var(--motion-x, 0) * 8px), calc(var(--motion-y, 0) * 5px), 0);
-  will-change: transform;
+  animation: beliefDriftTop 7.4s ease-in-out -1.5s infinite;
 }
 
 .belief-typo-bg__band--hero {
@@ -181,7 +242,7 @@ body {
   font-weight: 600;
   color: rgba(241, 241, 237, 0.185);
   transform: translate3d(calc(var(--motion-x, 0) * 16px), calc(var(--motion-y, 0) * 9px), 0);
-  will-change: transform;
+  animation: beliefDriftHero 8.6s ease-in-out -2.8s infinite;
 }
 
 .belief-typo-bg__hero-line {
@@ -196,7 +257,7 @@ body {
   font-weight: 700;
   color: rgba(241, 241, 237, 0.075);
   transform: translate3d(calc(var(--motion-x, 0) * -10px), calc(var(--motion-y, 0) * 6px), 0);
-  will-change: transform;
+  animation: beliefDriftBridge 6.2s ease-in-out -0.8s infinite;
 }
 
 .belief-typo-bg__band--explore {
@@ -206,7 +267,7 @@ body {
   font-weight: 600;
   color: rgba(241, 241, 237, 0.105);
   transform: translate3d(calc(var(--motion-x, 0) * 12px), calc(var(--motion-y, 0) * -6px), 0);
-  will-change: transform;
+  animation: beliefDriftExplore 7.9s ease-in-out -4.1s infinite;
 }
 
 .belief-typo-bg__band--bottom {
@@ -217,7 +278,7 @@ body {
   font-weight: 700;
   color: rgba(241, 241, 237, 0.065);
   transform: translate3d(calc(var(--motion-x, 0) * -8px), calc(var(--motion-y, 0) * -4px), 0);
-  will-change: transform;
+  animation: beliefDriftBottom 5.6s ease-in-out -2.2s infinite;
 }
 
 /* Foreground editorial statement overlapping the lower baseline of the monumental horizon */
@@ -837,6 +898,10 @@ body {
     padding: 4.4rem 5.5vw clamp(3.5rem, 8vh, 5rem);
   }
 
+  .belief-typo-bg {
+    --drift-scale: 0.78;
+  }
+
   .belief-typo-bg__band--top {
     top: 1vh;
     left: -5.5vw;
@@ -966,6 +1031,8 @@ body {
   }
 
   .belief-typo-bg__band {
+    animation: none !important;
+    translate: none !important;
     transform: none !important;
   }
 
