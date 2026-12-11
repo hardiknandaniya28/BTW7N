@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { PointerOffset } from '../hooks/usePointerParallax';
 import { smoothstep } from '../utils/math';
 import { GalleryScene } from './GalleryScene';
 import { JoiningCta } from './JoiningSection';
@@ -7,8 +6,6 @@ import { JoiningCta } from './JoiningSection';
 interface BeliefSequenceProps {
   scrollProgress: number;
   transitionProgress: number;
-  pointerOffset: PointerOffset;
-  isMobile: boolean;
   isFormOpen: boolean;
   prefersReducedMotion: boolean;
   onGalleryReady: () => void;
@@ -16,13 +13,11 @@ interface BeliefSequenceProps {
 }
 
 const HEADLINE_TEXT =
-  'A multidisciplinary creative studio & collective of broke ass ambitious people making cool shit that elevates the game & leaves a mark.';
+  'A multidisciplinary creative studio & collective of multidimensional beings with infinite possibilities making cool shit that elevates the game & leaves a mark.';
 
 export function BeliefSequence({
   scrollProgress,
   transitionProgress,
-  pointerOffset,
-  isMobile,
   isFormOpen,
   prefersReducedMotion,
   onGalleryReady,
@@ -70,11 +65,6 @@ export function BeliefSequence({
   const withinScrollT = smoothstep(0.48, 0.92, scrollProgress);
   const flowTranslatePx = -flowOverflowPx * withinScrollT;
 
-  const bgShiftX =
-    isMobile || prefersReducedMotion ? 0 : pointerOffset.x * 11;
-  const bgShiftY =
-    isMobile || prefersReducedMotion ? 0 : pointerOffset.y * 6;
-
   const isRevealingOrVisible = transitionProgress > 0.005;
   const isCanvasVisible = galleryShiftT > 0.01;
   const isCtaInteractive = galleryShiftT > 0.5 && !isFormOpen;
@@ -105,7 +95,6 @@ export function BeliefSequence({
         }}
       >
         <GalleryScene
-          pointerOffset={pointerOffset}
           isActive={galleryActive}
           prefersReducedMotion={prefersReducedMotion}
           scrollProgress={scrollProgress}
@@ -131,14 +120,8 @@ export function BeliefSequence({
             visibility: isCanvasVisible ? 'visible' : 'hidden',
           }}
         >
-          {/* Oversized cropped background typography */}
-          <div
-            className="belief-typo-bg"
-            aria-hidden="true"
-            style={{
-              transform: `translate3d(${bgShiftX.toFixed(2)}px, ${bgShiftY.toFixed(2)}px, 0)`,
-            }}
-          >
+          {/* Oversized cropped background typography (layered CSS motion depth) */}
+          <div className="belief-typo-bg" aria-hidden="true">
             <span className="belief-typo-bg__band belief-typo-bg__band--top">
               multidisciplinary creative
             </span>

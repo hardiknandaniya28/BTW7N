@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BeliefSequence } from './components/BeliefSequence';
 import { JoiningSection } from './components/JoiningSection';
 import { LoadingIntro } from './components/LoadingIntro';
-import { usePointerParallax } from './hooks/usePointerParallax';
+import { MotionControl } from './components/MotionControl';
+import { MotionProvider } from './context/MotionContext';
 import { useScrollProgress } from './hooks/useScrollProgress';
 import { useViewport } from './hooks/useViewport';
 import { smoothstep } from './utils/math';
@@ -15,12 +16,25 @@ function easeInOutCubic(t: number): number {
 }
 
 export function App() {
+  const { isMobile, prefersReducedMotion } = useViewport();
+
+  return (
+    <MotionProvider isMobile={isMobile} prefersReducedMotion={prefersReducedMotion}>
+      <AppExperience isMobile={isMobile} prefersReducedMotion={prefersReducedMotion} />
+    </MotionProvider>
+  );
+}
+
+interface AppExperienceProps {
+  isMobile: boolean;
+  prefersReducedMotion: boolean;
+}
+
+function AppExperience({ isMobile, prefersReducedMotion }: AppExperienceProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const headerBrandAnchorRef = useRef<HTMLSpanElement>(null);
 
-  const { isMobile, prefersReducedMotion } = useViewport();
   const scrollProgress = useScrollProgress(trackRef, prefersReducedMotion);
-  const pointerOffset = usePointerParallax(!isMobile && !prefersReducedMotion);
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [introSettled, setIntroSettled] = useState(false);
@@ -134,12 +148,13 @@ export function App() {
           />
         )}
 
+        {/* Discreet gyroscope permission & toggle control (hidden while form modal is open) */}
+        <MotionControl hidden={isFormOpen} />
+
         {/* Belief Typographic Canvas + "Be part of it." CTA */}
         <BeliefSequence
           scrollProgress={scrollProgress}
           transitionProgress={effectiveTransition}
-          pointerOffset={pointerOffset}
-          isMobile={isMobile}
           isFormOpen={isFormOpen}
           prefersReducedMotion={prefersReducedMotion}
           onGalleryReady={handleGalleryReady}

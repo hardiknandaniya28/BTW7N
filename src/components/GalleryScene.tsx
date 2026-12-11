@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
-import { PointerOffset } from '../hooks/usePointerParallax';
+import { useMotion } from '../context/MotionContext';
 import { smoothstep } from '../utils/math';
 
 interface GallerySceneProps {
-  pointerOffset: PointerOffset;
   isActive: boolean;
   prefersReducedMotion: boolean;
   scrollProgress: number;
@@ -159,14 +158,13 @@ function createFloorTileTexture(): THREE.CanvasTexture {
 }
 
 export function GalleryScene({
-  pointerOffset,
   isActive,
   prefersReducedMotion,
   scrollProgress,
   onReady,
 }: GallerySceneProps) {
+  const { motionRef } = useMotion();
   const mountRef = useRef<HTMLDivElement>(null);
-  const pointerRef = useRef(pointerOffset);
   const scrollRef = useRef(scrollProgress);
   const isActiveRef = useRef(isActive);
   const onReadyRef = useRef(onReady);
@@ -174,7 +172,6 @@ export function GalleryScene({
   const renderFrameRef = useRef<(() => void) | null>(null);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
 
-  pointerRef.current = pointerOffset;
   scrollRef.current = scrollProgress;
   isActiveRef.current = isActive;
   onReadyRef.current = onReady;
@@ -551,7 +548,9 @@ export function GalleryScene({
     // Scroll-driven camera descent: high overhead (0.00) -> symmetrical eye-level (0.36)
     let rafId: number | null = null;
     let currentCamX = 0;
+    let currentCamYOffset = 0;
     let currentLookX = 0;
+    let currentLookYOffset = 0;
 
     const render = () => {
       const s = scrollRef.current;
@@ -560,10 +559,21 @@ export function GalleryScene({
       // Gentle continuation push as gallery lifts to reveal black Belief panel
       const scrollPush = prefersReducedMotion ? 0 : smoothstep(0.36, 0.62, s);
 
-      const targetCamX = prefersReducedMotion ? 0 : pointerRef.current.x * 0.28;
-      const targetLookX = prefersReducedMotion ? 0 : pointerRef.current.x * 0.14;
+      const m = prefersReducedMotion
+        ? { x: 0, y: 0, source: 'none' as const }
+        : motionRef.current;
+      const xScale = m.source === 'gyro' ? 0.42 : 0.3;
+      const yScale = m.source === 'gyro' ? 0.2 : 0.12;
+
+      const targetCamX = prefersReducedMotion ? 0 : m.x * xScale;
+      const targetCamYOffset = prefersReducedMotion ? 0 : m.y * yScale;
+      const targetLookX = prefersReducedMotion ? 0 : m.x * (xScale * 0.55);
+      const targetLookYOffset = prefersReducedMotion ? 0 : m.y * (yScale * 0.55);
+
       currentCamX += (targetCamX - currentCamX) * 0.08;
+      currentCamYOffset += (targetCamYOffset - currentCamYOffset) * 0.08;
       currentLookX += (targetLookX - currentLookX) * 0.08;
+      currentLookYOffset += (targetLookYOffset - currentLookYOffset) * 0.08;
 
       // Overhead tilt -> centered corridor eye-level
       const baseCamY = 6.85 + (1.58 - 6.85) * descentT - scrollPush * 0.16;
@@ -571,8 +581,8 @@ export function GalleryScene({
       const baseLookY = -0.2 + (1.72 - -0.2) * descentT;
       const baseLookZ = -9.2 + (-13.95 - -9.2) * descentT;
 
-      camera.position.set(currentCamX, baseCamY, baseCamZ);
-      camera.lookAt(currentLookX, baseLookY, baseLookZ);
+      camera.position.set(currentCamX, baseCamY + currentCamYOffset, baseCamZ);
+      camera.lookAt(currentLookX, baseLookY + currentLookYOffset, baseLookZ);
 
       renderer.render(scene, camera);
     };
