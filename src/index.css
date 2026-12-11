@@ -126,7 +126,7 @@ body {
   z-index: 2;
   background-color: #000000;
   overflow: hidden;
-  padding: clamp(2.8rem, 6.2vh, 4.2rem) clamp(1.1rem, 1.16vw, 1.5rem) 2rem;
+  padding: clamp(2.8rem, 6.2vh, 4.2rem) clamp(1.25rem, 2.8vw, 2.75rem) 2.5rem;
   will-change: transform, opacity;
 }
 
@@ -139,16 +139,73 @@ body {
   will-change: transform, opacity;
 }
 
-/* Heavy bold grotesque main heading matching Screenshot 1 scale (~86-90px on 1890px) and muted grey #D4D4D0 */
+/* Monumental cropped background typographic field (ADE-inspired spatial hierarchy) */
+.belief-typo-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+}
+
+.belief-typo-bg__band {
+  position: absolute;
+  display: block;
+  text-transform: none;
+  white-space: nowrap;
+  letter-spacing: -0.055em;
+  line-height: 0.84;
+}
+
+.belief-typo-bg__band--top {
+  top: -3.5vh;
+  left: -3.2vw;
+  font-size: clamp(4.8rem, 13.8vw, 16.5rem);
+  font-weight: 700;
+  color: rgba(241, 241, 237, 0.06);
+}
+
+.belief-typo-bg__band--hero {
+  top: 15.5vh;
+  left: -2.2vw;
+  font-size: clamp(6.8rem, 22vw, 25.5rem);
+  font-weight: 600;
+  color: rgba(241, 241, 237, 0.19);
+}
+
+.belief-typo-bg__hero-line {
+  display: inline;
+}
+
+.belief-typo-bg__band--bottom {
+  bottom: -2.5vh;
+  right: -3.6vw;
+  text-align: right;
+  font-size: clamp(4.4rem, 13.2vw, 15.5rem);
+  font-weight: 700;
+  color: rgba(241, 241, 237, 0.07);
+}
+
+/* Foreground editorial statement overlapping the lower baseline of the monumental horizon */
+.belief-statement-stage {
+  position: relative;
+  z-index: 2;
+  margin-top: clamp(9.5rem, 37vh, 25.5rem);
+  margin-left: clamp(0rem, 9.8vw, 11.8rem);
+  width: min(82vw, 68rem);
+}
+
 .belief-assembled-headline {
   margin: 0;
-  max-width: min(94vw, 108rem);
-  font-size: clamp(1.95rem, 4.6vw, 5.45rem);
-  line-height: 1;
-  letter-spacing: -0.04em;
-  font-weight: 700;
-  color: #d4d4d0;
+  font-size: clamp(1.75rem, 3.55vw, 4.1rem);
+  line-height: 1.04;
+  letter-spacing: -0.036em;
+  font-weight: 600;
+  color: #f3f3ef;
   text-transform: none;
+  text-shadow: 0 2px 28px rgba(0, 0, 0, 0.88);
 }
 
 .distort-word {
@@ -217,127 +274,25 @@ body {
   clip-path: inset(0 0 0 49%);
 }
 
-/* Four inset editorial belief columns (~9% left inset, substantial spacing beneath heading) */
-.belief-pillars-grid {
-  margin-top: clamp(3.2rem, 14vh, 7.8rem);
-  margin-left: clamp(0rem, 7.8vw, 9.4rem);
-  width: min(100%, 73vw);
-  max-width: 88rem;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: clamp(1.25rem, 2vw, 2.4rem);
-  row-gap: clamp(1.5rem, 3vh, 2.2rem);
-  align-items: start;
-}
-
-.belief-pillar {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-}
-
-.belief-pillar__copy {
-  min-width: 0;
-}
-
-.belief-pillar__title {
-  margin: 0 0 clamp(0.6rem, 1.3vh, 0.9rem);
-  font-size: clamp(1.05rem, 1.32vw, 1.56rem);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  font-weight: 700;
-  color: #ebece8;
-}
-
-.belief-pillar__title-text {
-  display: inline;
-  padding-bottom: 2px;
-  background-image: linear-gradient(currentColor, currentColor);
-  background-position: 0 calc(100% - 1px);
-  background-repeat: no-repeat;
-  background-size: 0% 1.5px;
-  transition: background-size 260ms var(--ease-calm);
-  -webkit-tap-highlight-color: transparent;
-}
-
-@media (hover: hover) {
-  .belief-pillar__title-text:hover {
-    background-size: 100% 1.5px;
-  }
-}
-
-.belief-pillar__title-text--active {
-  background-size: 100% 1.5px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .belief-pillar__title-text {
-    transition-duration: 120ms;
-  }
-}
-
-.belief-pillar__body {
-  margin: 0;
-  font-size: clamp(0.98rem, 1.24vw, 1.46rem);
-  line-height: 1.18;
-  letter-spacing: -0.022em;
-  font-weight: 600;
-  color: #c2c2be;
-}
-
-.belief-pillar__tags {
-  margin-top: clamp(0.8rem, 1.6vh, 1.25rem);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.belief-pillar__tag {
-  display: inline-block;
-  background-color: #232325;
-  color: #c8c8c4;
-  font-size: clamp(0.66rem, 0.72vw, 0.82rem);
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  font-weight: 500;
-  padding: 3px 6px;
-  border-radius: 1px;
-  pointer-events: none;
-  user-select: none;
-}
-
-@media (max-width: 1280px) {
-  .belief-pillars-grid {
-    margin-left: clamp(0rem, 4vw, 4rem);
-    width: min(100%, 84vw);
-  }
-}
-
 @media (max-width: 1024px) {
   .belief-black-panel {
-    padding: clamp(3.6rem, 7vh, 4.8rem) clamp(1.25rem, 3vw, 2.25rem) 2rem;
+    padding: clamp(3.6rem, 7vh, 4.8rem) clamp(1.25rem, 3.5vw, 2.25rem) 2rem;
   }
 
-  .belief-pillars-grid {
-    margin-left: 0;
-    width: 100%;
-    max-width: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: clamp(1.4rem, 3.8vw, 2.4rem);
-    margin-top: clamp(2.2rem, 5vh, 3.2rem);
+  .belief-typo-bg__band--hero {
+    top: 23vh;
+    font-size: clamp(5.8rem, 23vw, 14rem);
   }
 
-  .belief-pillar__title {
-    font-size: clamp(1.05rem, 1.8vw, 1.28rem);
+  .belief-statement-stage {
+    margin-top: clamp(9rem, 29vh, 18rem);
+    margin-left: clamp(0rem, 4.5vw, 3.5rem);
+    width: min(88vw, 48rem);
   }
 
-  .belief-pillar__body {
-    font-size: clamp(0.96rem, 1.6vw, 1.16rem);
-  }
-
-  .belief-pillar__tag {
-    font-size: 0.74rem;
+  .belief-assembled-headline {
+    font-size: clamp(1.65rem, 4.2vw, 2.85rem);
+    line-height: 1.06;
   }
 }
 
@@ -814,46 +769,50 @@ body {
   }
 
   .belief-black-panel {
-    padding: 4.4rem 4.5vw 2.25rem;
+    padding: 4.4rem 5.5vw 2.5rem;
+  }
+
+  .belief-typo-bg__band--top {
+    top: 1vh;
+    left: -5.5vw;
+    font-size: 25vw;
+    color: rgba(241, 241, 237, 0.065);
+  }
+
+  .belief-typo-bg__band--hero {
+    top: 17vh;
+    left: -4.5vw;
+    font-size: 32vw;
+    line-height: 0.86;
+    color: rgba(241, 241, 237, 0.17);
+  }
+
+  .belief-typo-bg__hero-line {
+    display: block;
+  }
+
+  .belief-typo-bg__band--bottom {
+    bottom: 3vh;
+    right: -5vw;
+    left: -4vw;
+    white-space: normal;
+    text-align: right;
+    font-size: 23vw;
+    line-height: 0.85;
+    color: rgba(241, 241, 237, 0.075);
+  }
+
+  .belief-statement-stage {
+    margin-top: clamp(10rem, 35vh, 19rem);
+    margin-left: 0;
+    width: 100%;
   }
 
   .belief-assembled-headline {
-    font-size: clamp(1.42rem, 5.5vw, 1.98rem);
-    line-height: 1.02;
-    letter-spacing: -0.034em;
-    font-weight: 700;
-  }
-
-  .belief-pillars-grid {
-    margin-left: 0;
-    width: 100%;
-    margin-top: clamp(1.6rem, 3.8vh, 2.25rem);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: clamp(0.85rem, 3.5vw, 1.25rem);
-    row-gap: clamp(1.35rem, 3vh, 1.85rem);
-  }
-
-  .belief-pillar__title {
-    margin-bottom: 0.42rem;
-    font-size: clamp(0.84rem, 3.45vw, 0.98rem);
-    line-height: 1.18;
-    font-weight: 700;
-  }
-
-  .belief-pillar__body {
-    font-size: clamp(0.76rem, 3.1vw, 0.88rem);
-    line-height: 1.26;
+    font-size: clamp(1.52rem, 6.4vw, 2.25rem);
+    line-height: 1.07;
+    letter-spacing: -0.032em;
     font-weight: 600;
-  }
-
-  .belief-pillar__tags {
-    margin-top: 0.55rem;
-    gap: 3px;
-  }
-
-  .belief-pillar__tag {
-    font-size: clamp(0.58rem, 2.4vw, 0.68rem);
-    padding: 2px 5px;
   }
 
   .node-size--focal {

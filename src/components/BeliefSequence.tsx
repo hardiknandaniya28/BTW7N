@@ -13,47 +13,8 @@ interface BeliefSequenceProps {
   onGalleryReady: () => void;
 }
 
-interface BeliefPillar {
-  readonly id: string;
-  readonly title: string;
-  readonly body: string;
-  readonly tags: readonly string[];
-}
-
 const HEADLINE_TEXT =
-  'A multidisciplinary creative studio & creative intelligence platform making cool shit that elevates the game & leaves a mark.';
-
-const BELIEF_PILLARS: readonly BeliefPillar[] = [
-  {
-    id: 'project-based-teams',
-    title: ' Introducing Fractional Artist Teams',
-    body: 'Artists build flexible, project-based teams by bringing together the right talent when they need it — without traditional label commitments or long-term management contracts.',
-    tags: [
-      'Creative Direction',
-      'Production',
-      'Collaboration',
-      'Project Strategy',
-    ],
-  },
-  {
-    id: 'geographic-audience',
-    title: 'Elevating Local Cultures',
-    body: 'A thousand dedicated local audience can be more valuable than a hundred thousand scattered worldwide. Build a strong community first. Let global reach follow.',
-    tags: ['Community Building', 'Local Culture', 'Audience Growth'],
-  },
-  {
-    id: 'artist-development',
-    title: 'Evolving Artists',
-    body: "Develop craft and audience together. Let audience discover an artist's journey, grow alongside them, and become invested in their evolution.",
-    tags: ['Creative Development', 'Artist Strategy', 'Audience Building'],
-  },
-  {
-    id: 'irl-experiences',
-    title: 'Creating IRL Experiences',
-    body: 'Create real-world experiences that bring people together, spark connection, and leave lasting memories long after the moment has passed.',
-    tags: ['Live Experiences', 'Event Design', 'Installations', 'Community'],
-  },
-];
+  'A multidisciplinary creative studio & collective of broke ass ambitious people making cool shit that elevates the game & leaves a mark.';
 
 export function BeliefSequence({
   scrollProgress,
@@ -66,11 +27,9 @@ export function BeliefSequence({
 }: BeliefSequenceProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
-  const tapTimerRef = useRef<number | undefined>(undefined);
   const [innerOverflowPx, setInnerOverflowPx] = useState(0);
-  const [activeTapId, setActiveTapId] = useState<string | null>(null);
 
-  // Measure vertical overflow only on extra-short viewports
+  // Measure vertical overflow only on extra-short viewports so complete statement stays readable
   useEffect(() => {
     const panelEl = panelRef.current;
     const innerEl = innerRef.current;
@@ -106,11 +65,11 @@ export function BeliefSequence({
   // Phase 2 (0.36 -> 0.45): gallery lifts while pure black Belief canvas rises smoothly.
   const galleryShiftT = smoothstep(0.36, 0.45, scrollProgress);
 
-  // Reference vertical scroll progression (stable crisp text, no scrambling or staggered pop-in)
+  // Smooth vertical compensation on shorter viewports
   const withinScrollT = smoothstep(0.47, 0.58, scrollProgress);
   const overflowShiftPx = prefersReducedMotion ? 0 : -innerOverflowPx * withinScrollT;
 
-  // Clean vertical transition into Invitation (0.58 -> 0.68)
+  // Clean transition into Invitation (0.58 -> 0.68)
   const recedStart = isMobile ? 0.57 : 0.58;
   const recedEnd = isMobile ? 0.65 : 0.68;
   const partARecedeT = smoothstep(recedStart, recedEnd, scrollProgress);
@@ -119,54 +78,14 @@ export function BeliefSequence({
   const partAYShiftPx =
     overflowShiftPx - (prefersReducedMotion ? 0 : partARecedeT * 36);
 
+  const bgShiftX =
+    isMobile || prefersReducedMotion ? 0 : pointerOffset.x * 12;
+  const bgShiftY =
+    isMobile || prefersReducedMotion
+      ? 0
+      : pointerOffset.y * 6 - partARecedeT * 18;
+
   const isRevealingOrVisible = transitionProgress > 0.005;
-  const titlesInteractive = partAOpacity > 0.25 && !isFormOpen;
-
-  // Clear mobile tap underline when tapping elsewhere, scrolling away, or timing out cleanly
-  useEffect(() => {
-    if (!titlesInteractive && activeTapId !== null) {
-      setActiveTapId(null);
-    }
-  }, [titlesInteractive, activeTapId]);
-
-  useEffect(() => {
-    if (!activeTapId) return;
-    const onDocPointerDown = (ev: PointerEvent) => {
-      const target = ev.target as HTMLElement | null;
-      const tappedHeading = target?.closest('[data-belief-heading-id]');
-      if (tappedHeading?.getAttribute('data-belief-heading-id') !== activeTapId) {
-        setActiveTapId(null);
-      }
-    };
-    document.addEventListener('pointerdown', onDocPointerDown, { passive: true });
-    return () => {
-      document.removeEventListener('pointerdown', onDocPointerDown);
-    };
-  }, [activeTapId]);
-
-  useEffect(() => {
-    return () => {
-      if (tapTimerRef.current !== undefined) {
-        window.clearTimeout(tapTimerRef.current);
-      }
-    };
-  }, []);
-
-  const handleHeadingPointerDown = (
-    id: string,
-    pointerType: string,
-  ) => {
-    if (pointerType === 'mouse' || !titlesInteractive) return;
-    if (tapTimerRef.current !== undefined) {
-      window.clearTimeout(tapTimerRef.current);
-    }
-    setActiveTapId(id);
-    tapTimerRef.current = window.setTimeout(() => {
-      setActiveTapId((curr) => (curr === id ? null : curr));
-      tapTimerRef.current = undefined;
-    }, 1000);
-  };
-
   const galleryYPercent = prefersReducedMotion
     ? 0
     : (1 - beliefEnterT) * 4 - galleryShiftT * 76;
@@ -202,7 +121,7 @@ export function BeliefSequence({
         />
       </div>
 
-      {/* Unified Pure Black Canvas hosting Belief (Top) -> Invitation (Bottom) */}
+      {/* Unified Pure Black Canvas hosting Typographic Belief (Top) -> Invitation (Bottom) */}
       <div
         ref={panelRef}
         className="belief-black-panel"
@@ -212,9 +131,32 @@ export function BeliefSequence({
           pointerEvents: 'none',
         }}
       >
+        {/* Oversized cropped background typography built strictly from headline phrases */}
+        <div
+          className="belief-typo-bg"
+          aria-hidden="true"
+          style={{
+            opacity: partAOpacity,
+            transform: `translate3d(${bgShiftX.toFixed(2)}px, ${bgShiftY.toFixed(2)}px, 0)`,
+            visibility: partAOpacity > 0.004 ? 'visible' : 'hidden',
+          }}
+        >
+          <span className="belief-typo-bg__band belief-typo-bg__band--top">
+            multidisciplinary creative
+          </span>
+          <span className="belief-typo-bg__band belief-typo-bg__band--hero">
+            <span className="belief-typo-bg__hero-line">making </span>
+            <span className="belief-typo-bg__hero-line">cool shit</span>
+          </span>
+          <span className="belief-typo-bg__band belief-typo-bg__band--bottom">
+            elevates the game &amp; leaves a mark.
+          </span>
+        </div>
+
+        {/* Crisp readable foreground statement intersecting the monumental layer */}
         <div
           ref={innerRef}
-          className="belief-panel-inner belief-panel-inner--stage"
+          className="belief-panel-inner belief-panel-inner--stage belief-statement-stage"
           style={{
             opacity: partAOpacity,
             transform: `translate3d(0, ${partAYShiftPx.toFixed(2)}px, 0)`,
@@ -222,41 +164,6 @@ export function BeliefSequence({
           }}
         >
           <h1 className="belief-assembled-headline">{HEADLINE_TEXT}</h1>
-
-          <div className="belief-pillars-grid" role="list">
-            {BELIEF_PILLARS.map((pillar) => {
-              const isTapActive = activeTapId === pillar.id;
-              return (
-                <article key={pillar.id} role="listitem" className="belief-pillar">
-                  <div className="belief-pillar__copy">
-                    <h2 className="belief-pillar__title">
-                      <span
-                        data-belief-heading-id={pillar.id}
-                        className={`belief-pillar__title-text${isTapActive ? ' belief-pillar__title-text--active' : ''
-                          }`}
-                        style={{
-                          pointerEvents: titlesInteractive ? 'auto' : 'none',
-                        }}
-                        onPointerDown={(e) =>
-                          handleHeadingPointerDown(pillar.id, e.pointerType)
-                        }
-                      >
-                        {pillar.title}
-                      </span>
-                    </h2>
-                    <p className="belief-pillar__body">{pillar.body}</p>
-                  </div>
-                  <div className="belief-pillar__tags">
-                    {pillar.tags.map((tag) => (
-                      <span key={tag} className="belief-pillar__tag">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
         </div>
       </div>
     </section>
