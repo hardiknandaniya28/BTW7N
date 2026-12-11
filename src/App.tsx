@@ -2,8 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BeliefSequence } from './components/BeliefSequence';
 import { JoiningSection } from './components/JoiningSection';
 import { LoadingIntro } from './components/LoadingIntro';
-import { SpatialNode } from './components/SpatialNode';
-import { JOIN_ECHO_NODES } from './data/composition';
 import { usePointerParallax } from './hooks/usePointerParallax';
 import { useScrollProgress } from './hooks/useScrollProgress';
 import { useViewport } from './hooks/useViewport';
@@ -77,11 +75,11 @@ export function App() {
 
   const prevProgressRef = useRef(0);
 
-  // Close the form only when the visitor actively scrolls back up into Belief opener / gallery
+  // Close the form only when the visitor actively scrolls back up into the 3D gallery
   useEffect(() => {
     const prev = prevProgressRef.current;
     prevProgressRef.current = scrollProgress;
-    if (isFormOpen && scrollProgress < prev && scrollProgress < 0.60) {
+    if (isFormOpen && scrollProgress < prev && scrollProgress < 0.44) {
       setIsFormOpen(false);
     }
   }, [isFormOpen, scrollProgress]);
@@ -136,7 +134,7 @@ export function App() {
           />
         )}
 
-        {/* Merged Belief & Join Us Continuous Experience */}
+        {/* Belief Typographic Canvas + "Be part of it." CTA */}
         <BeliefSequence
           scrollProgress={scrollProgress}
           transitionProgress={effectiveTransition}
@@ -145,34 +143,14 @@ export function App() {
           isFormOpen={isFormOpen}
           prefersReducedMotion={prefersReducedMotion}
           onGalleryReady={handleGalleryReady}
+          onOpenForm={() => setIsFormOpen(true)}
         />
 
-        {/* Invitation Peripheral Echoes emerging from Belief */}
-        {JOIN_ECHO_NODES.map((node) => (
-          <SpatialNode
-            key={node.id}
-            config={node}
-            scrollProgress={scrollProgress}
-            pointerOffset={pointerOffset}
-            isMobile={isMobile}
-            prefersReducedMotion={prefersReducedMotion}
-            opacityMultiplier={isFormOpen ? (isMobile ? 0 : 0.2) : 1}
-          />
-        ))}
-
+        {/* Minimal Join Form View opened by clicking "Be part of it." */}
         <JoiningSection
-          scrollProgress={scrollProgress}
-          pointerOffset={pointerOffset}
           isMobile={isMobile}
-          prefersReducedMotion={prefersReducedMotion}
           isFormOpen={isFormOpen}
-          onOpenForm={() => setIsFormOpen(true)}
           onCloseForm={() => setIsFormOpen(false)}
-          onEnsureScrolledToJoin={() => {
-            if (scrollProgress < 0.82) {
-              scrollToProgress(1);
-            }
-          }}
         />
 
         {/* Subtle continuation cue once on Belief gallery */}

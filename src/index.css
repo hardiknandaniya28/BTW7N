@@ -126,20 +126,24 @@ body {
   z-index: 2;
   background-color: #000000;
   overflow: hidden;
-  padding: clamp(2.8rem, 6.2vh, 4.2rem) clamp(1.25rem, 2.8vw, 2.75rem) 2.5rem;
   will-change: transform, opacity;
 }
 
-.belief-panel-inner {
+.belief-unified-flow {
+  position: relative;
   width: 100%;
-  max-width: none;
+  min-height: 100%;
+  will-change: transform;
 }
 
-.belief-panel-inner--stage {
-  will-change: transform, opacity;
+.belief-unified-column {
+  position: relative;
+  z-index: 2;
+  min-height: 100dvh;
+  padding: clamp(2.8rem, 6.2vh, 4.2rem) clamp(1.25rem, 2.8vw, 2.75rem) clamp(3.5rem, 9vh, 5.5rem);
 }
 
-/* Monumental cropped background typographic field (ADE-inspired spatial hierarchy) */
+/* Single continuous monumental typographic background shared by Belief and Join Us */
 .belief-typo-bg {
   position: absolute;
   inset: 0;
@@ -147,7 +151,7 @@ body {
   overflow: hidden;
   pointer-events: none;
   user-select: none;
-  will-change: transform, opacity;
+  will-change: transform;
 }
 
 .belief-typo-bg__band {
@@ -157,10 +161,11 @@ body {
   white-space: nowrap;
   letter-spacing: -0.055em;
   line-height: 0.84;
+  transition: opacity 420ms var(--ease-calm);
 }
 
 .belief-typo-bg__band--top {
-  top: -3.5vh;
+  top: -3vh;
   left: -3.2vw;
   font-size: clamp(4.8rem, 13.8vw, 16.5rem);
   font-weight: 700;
@@ -168,31 +173,47 @@ body {
 }
 
 .belief-typo-bg__band--hero {
-  top: 15.5vh;
+  top: 12.5vh;
   left: -2.2vw;
-  font-size: clamp(6.8rem, 22vw, 25.5rem);
+  font-size: clamp(6.6rem, 21vw, 24.5rem);
   font-weight: 600;
-  color: rgba(241, 241, 237, 0.19);
+  color: rgba(241, 241, 237, 0.185);
 }
 
 .belief-typo-bg__hero-line {
   display: inline;
 }
 
-.belief-typo-bg__band--bottom {
-  bottom: -2.5vh;
+.belief-typo-bg__band--bridge {
+  top: 52%;
   right: -3.6vw;
   text-align: right;
-  font-size: clamp(4.4rem, 13.2vw, 15.5rem);
+  font-size: clamp(4.2rem, 12.4vw, 14.5rem);
   font-weight: 700;
-  color: rgba(241, 241, 237, 0.07);
+  color: rgba(241, 241, 237, 0.075);
+}
+
+.belief-typo-bg__band--explore {
+  top: 74%;
+  left: -3.4vw;
+  font-size: clamp(5rem, 14.5vw, 17rem);
+  font-weight: 600;
+  color: rgba(241, 241, 237, 0.105);
+}
+
+.belief-typo-bg__band--bottom {
+  bottom: -2.2vh;
+  right: -3vw;
+  text-align: right;
+  font-size: clamp(3.8rem, 10.6vw, 12.4rem);
+  font-weight: 700;
+  color: rgba(241, 241, 237, 0.065);
 }
 
 /* Foreground editorial statement overlapping the lower baseline of the monumental horizon */
 .belief-statement-stage {
   position: relative;
-  z-index: 2;
-  margin-top: clamp(9.5rem, 37vh, 25.5rem);
+  margin-top: clamp(6rem, 21.5vh, 14.5rem);
   margin-left: clamp(0rem, 9.8vw, 11.8rem);
   width: min(82vw, 68rem);
 }
@@ -275,17 +296,17 @@ body {
 }
 
 @media (max-width: 1024px) {
-  .belief-black-panel {
-    padding: clamp(3.6rem, 7vh, 4.8rem) clamp(1.25rem, 3.5vw, 2.25rem) 2rem;
+  .belief-unified-column {
+    padding: clamp(3.6rem, 7vh, 4.8rem) clamp(1.25rem, 3.5vw, 2.25rem) clamp(4.5rem, 10vh, 6.5rem);
   }
 
   .belief-typo-bg__band--hero {
-    top: 23vh;
+    top: 20vh;
     font-size: clamp(5.8rem, 23vw, 14rem);
   }
 
   .belief-statement-stage {
-    margin-top: clamp(9rem, 29vh, 18rem);
+    margin-top: clamp(8rem, 26vh, 16rem);
     margin-left: clamp(0rem, 4.5vw, 3.5rem);
     width: min(88vw, 48rem);
   }
@@ -293,6 +314,12 @@ body {
   .belief-assembled-headline {
     font-size: clamp(1.65rem, 4.2vw, 2.85rem);
     line-height: 1.06;
+  }
+
+  .belief-cta-wrap {
+    margin-top: clamp(2.4rem, 5.5vh, 3.8rem);
+    margin-left: clamp(0rem, 4.5vw, 3.5rem);
+    width: min(88vw, 44rem);
   }
 }
 
@@ -452,20 +479,54 @@ body {
   color: var(--ink-whisper);
 }
 
-/* Part 2 focal joining composition */
-.join-focal {
-  position: absolute;
-  z-index: 12;
-  left: 36%;
-  top: 38%;
-  max-width: 39vw;
+/* Single minimal CTA directly below Belief headline */
+.belief-cta-wrap {
+  position: relative;
+  margin-top: clamp(2.6rem, 6.2vh, 4.2rem);
+  margin-left: clamp(0rem, 9.8vw, 11.8rem);
+  width: min(82vw, 50rem);
   text-align: left;
-  transition: top 760ms var(--ease-calm);
-  will-change: transform, opacity, top;
 }
 
-.join-focal--shifted {
-  top: 15%;
+.belief-cta-wrap .join-cta {
+  margin-top: 0;
+}
+
+/* Minimal full-screen Join Us form view opened by clicking "Be part of it." */
+.join-form-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background-color: #050505;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: clamp(5.2rem, 14vh, 9.5rem) clamp(1.5rem, 6vw, 3rem) 4rem;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 10px, 0);
+  transition:
+    opacity 380ms var(--ease-calm),
+    transform 420ms var(--ease-calm),
+    visibility 380ms;
+  will-change: opacity, transform;
+}
+
+.join-form-overlay--open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+}
+
+.join-form-shell {
+  width: min(380px, 100%);
+  margin: 0 auto;
+  text-align: left;
 }
 
 .join-focal__headline {
@@ -475,16 +536,6 @@ body {
   letter-spacing: -0.036em;
   font-weight: 400;
   color: var(--ink);
-}
-
-.join-focal__sub {
-  margin: 1.15rem 0 0;
-  font-size: clamp(0.95rem, 1.18vw, 1.12rem);
-  line-height: 1.34;
-  letter-spacing: -0.026em;
-  font-weight: 400;
-  color: var(--ink-secondary);
-  max-width: 36ch;
 }
 
 .join-cta {
@@ -558,6 +609,7 @@ body {
 .join-form {
   margin-top: 1.55rem;
   width: min(380px, 84vw);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.95);
   animation: gentleReveal 650ms var(--ease-calm) both;
 }
 
@@ -768,21 +820,22 @@ body {
     right: 6vw;
   }
 
-  .belief-black-panel {
-    padding: 4.4rem 5.5vw 2.5rem;
+  .belief-unified-column {
+    min-height: 100dvh;
+    padding: 4.4rem 5.5vw clamp(3.5rem, 8vh, 5rem);
   }
 
   .belief-typo-bg__band--top {
     top: 1vh;
     left: -5.5vw;
-    font-size: 25vw;
+    font-size: 24vw;
     color: rgba(241, 241, 237, 0.065);
   }
 
   .belief-typo-bg__band--hero {
-    top: 17vh;
+    top: 13vh;
     left: -4.5vw;
-    font-size: 32vw;
+    font-size: 30vw;
     line-height: 0.86;
     color: rgba(241, 241, 237, 0.17);
   }
@@ -791,19 +844,39 @@ body {
     display: block;
   }
 
-  .belief-typo-bg__band--bottom {
-    bottom: 3vh;
+  .belief-typo-bg__band--bridge {
+    top: 50%;
     right: -5vw;
-    left: -4vw;
-    white-space: normal;
+    left: auto;
+    white-space: nowrap;
     text-align: right;
-    font-size: 23vw;
-    line-height: 0.85;
+    font-size: 20vw;
+    line-height: 0.86;
     color: rgba(241, 241, 237, 0.075);
   }
 
+  .belief-typo-bg__band--explore {
+    top: 70%;
+    left: -5vw;
+    white-space: nowrap;
+    font-size: 20vw;
+    line-height: 0.86;
+    color: rgba(241, 241, 237, 0.105);
+  }
+
+  .belief-typo-bg__band--bottom {
+    bottom: 1.5vh;
+    right: -4vw;
+    left: auto;
+    white-space: nowrap;
+    text-align: right;
+    font-size: 16.5vw;
+    line-height: 0.86;
+    color: rgba(241, 241, 237, 0.065);
+  }
+
   .belief-statement-stage {
-    margin-top: clamp(10rem, 35vh, 19rem);
+    margin-top: clamp(5.5rem, 20vh, 11.5rem);
     margin-left: 0;
     width: 100%;
   }
@@ -830,33 +903,22 @@ body {
     line-height: 1.24;
   }
 
-  .join-focal {
-    left: 7%;
-    right: 7%;
-    top: 25%;
-    max-width: none;
+  .belief-cta-wrap {
+    margin-top: clamp(2.2rem, 5vh, 3.2rem);
+    margin-left: 0;
+    width: 100%;
   }
 
-  .join-focal--shifted {
-    position: relative;
-    left: auto;
-    right: auto;
-    top: auto;
+  .join-form-overlay {
     padding: 9.5vh 7% 4rem;
-    transform: none !important;
   }
 
   .join-focal__headline {
     font-size: clamp(1.34rem, 5.9vw, 1.65rem);
   }
 
-  .join-focal__sub {
-    font-size: 0.95rem;
-    margin-top: 0.9rem;
-  }
-
   .join-cta {
-    margin-top: 1.55rem;
+    margin-top: 0;
     font-size: 1.04rem;
   }
 
@@ -884,7 +946,9 @@ body {
   .join-cta__label::after,
   .join-cta__arrow,
   .canvas-cue,
-  .join-focal {
+  .belief-unified-flow,
+  .belief-typo-bg__band,
+  .join-form-overlay {
     transition-duration: 160ms !important;
     filter: none !important;
   }
