@@ -9,6 +9,7 @@ import { useScrollProgress } from './hooks/useScrollProgress';
 import { useViewport } from './hooks/useViewport';
 import { smoothstep } from './utils/math';
 
+const ENABLE_LOADING_INTRO = false;
 const AUTO_TRANSITION_MS = 1400;
 
 function easeInOutCubic(t: number): number {
@@ -41,7 +42,9 @@ export function App() {
   // Initiate smooth transition automatically once BOTH the opening intro finishes
   // and the 3D Belief gallery has rendered its initial WebGL frame.
   useEffect(() => {
-    if (!introSettled || !galleryReady || autoStartedRef.current) return;
+    if (!ENABLE_LOADING_INTRO || !introSettled || !galleryReady || autoStartedRef.current) {
+      return;
+    }
     autoStartedRef.current = true;
 
     if (prefersReducedMotion) {
@@ -67,10 +70,9 @@ export function App() {
     };
   }, [introSettled, galleryReady, prefersReducedMotion]);
 
-  const effectiveTransition = Math.max(
-    autoTransitionProgress,
-    smoothstep(0.01, 0.14, scrollProgress),
-  );
+  const effectiveTransition = ENABLE_LOADING_INTRO
+    ? Math.max(autoTransitionProgress, smoothstep(0.01, 0.14, scrollProgress))
+    : 1;
   const introComplete = effectiveTransition >= 0.995;
 
   const prevProgressRef = useRef(0);
@@ -110,19 +112,29 @@ export function App() {
         <span
           ref={headerBrandAnchorRef}
           className="header-brand-anchor"
-          aria-hidden="true"
+          style={
+            !ENABLE_LOADING_INTRO
+              ? {
+                  visibility: isFormOpen && isMobile ? 'hidden' : 'visible',
+                  zIndex: 40,
+                }
+              : undefined
+          }
+          aria-hidden={ENABLE_LOADING_INTRO || (isFormOpen && isMobile)}
         >
           BTW7N
         </span>
 
-        {/* Intro / Loading Screen -> automatically exits into Belief upon completion */}
-        <LoadingIntro
-          transitionProgress={effectiveTransition}
-          prefersReducedMotion={prefersReducedMotion}
-          headerBrandAnchorRef={headerBrandAnchorRef}
-          hideBrandOnMobileForm={isFormOpen && isMobile}
-          onIntroSettled={handleIntroSettled}
-        />
+        {/* Intro / Loading Screen -> disconnected when ENABLE_LOADING_INTRO is false */}
+        {ENABLE_LOADING_INTRO && (
+          <LoadingIntro
+            transitionProgress={effectiveTransition}
+            prefersReducedMotion={prefersReducedMotion}
+            headerBrandAnchorRef={headerBrandAnchorRef}
+            hideBrandOnMobileForm={isFormOpen && isMobile}
+            onIntroSettled={handleIntroSettled}
+          />
+        )}
 
         {/* Merged Belief & Join Us Continuous Experience */}
         <BeliefSequence
