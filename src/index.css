@@ -1049,20 +1049,28 @@ body {
     height: 320vh;
   }
 
+  .canvas-stage {
+    --page-gutter-x: clamp(1.25rem, 6vw, 1.75rem);
+  }
+
   .header-brand-anchor {
-    top: 3.4%;
-    left: 6vw;
+    top: clamp(1.25rem, 3.6vh, 2rem);
+    left: var(--page-gutter-x);
     font-size: 0.86rem;
   }
 
   .studio-mark {
     top: 3.2%;
-    right: 6vw;
+    right: var(--page-gutter-x);
   }
 
   .belief-unified-column {
     min-height: 100dvh;
-    padding: 4.4rem 5.5vw clamp(3.5rem, 8vh, 5rem);
+    padding: clamp(4.5rem, 9.5vh, 6rem) var(--page-gutter-x) clamp(4.2rem, 9.5vh, 5.5rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
   }
 
   .belief-typo-bg {
@@ -1071,14 +1079,14 @@ body {
 
   .belief-typo-bg__band--top {
     top: 1vh;
-    left: -5.5vw;
+    left: -2vw;
     font-size: 24vw;
     color: rgba(241, 241, 237, 0.065);
   }
 
   .belief-typo-bg__band--hero {
     top: 13vh;
-    left: -4.5vw;
+    left: 2.5vw;
     font-size: 30vw;
     line-height: 0.86;
     color: rgba(241, 241, 237, 0.17);
@@ -1090,7 +1098,7 @@ body {
 
   .belief-typo-bg__band--bridge {
     top: 50%;
-    right: -5vw;
+    right: -3.5vw;
     left: auto;
     white-space: nowrap;
     text-align: right;
@@ -1101,7 +1109,7 @@ body {
 
   .belief-typo-bg__band--explore {
     top: 70%;
-    left: -5vw;
+    left: -2vw;
     white-space: nowrap;
     font-size: 20vw;
     line-height: 0.86;
@@ -1110,7 +1118,7 @@ body {
 
   .belief-typo-bg__band--bottom {
     bottom: 1.5vh;
-    right: -4vw;
+    right: -3vw;
     left: auto;
     white-space: nowrap;
     text-align: right;
@@ -1120,16 +1128,19 @@ body {
   }
 
   .belief-statement-stage {
-    margin-top: clamp(5.5rem, 20vh, 11.5rem);
+    margin-top: 0;
     margin-left: 0;
     width: 100%;
+    max-width: 100%;
   }
 
   .belief-assembled-headline {
-    font-size: clamp(1.52rem, 6.4vw, 2.25rem);
-    line-height: 1.07;
-    letter-spacing: -0.032em;
+    font-size: clamp(1.36rem, 5.8vw, 2.08rem);
+    line-height: 1.09;
+    letter-spacing: -0.028em;
     font-weight: 600;
+    max-width: 100%;
+    overflow-wrap: break-word;
   }
 
   .node-size--focal {
@@ -1148,15 +1159,15 @@ body {
   }
 
   .belief-cta-wrap {
-    margin-top: clamp(2.2rem, 5vh, 3.2rem);
+    margin-top: clamp(1.75rem, 4.2vh, 2.5rem);
     margin-left: 0;
     width: 100%;
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
   }
 
   .join-form-overlay {
-    padding: 9.5vh 7% 4rem;
+    padding: 9.5vh var(--page-gutter-x) 4rem;
   }
 
   .join-focal__headline {
@@ -1188,7 +1199,7 @@ body {
   }
 
   .canvas-cue {
-    left: 7%;
+    left: var(--page-gutter-x);
     bottom: 2.5%;
     transform: none;
     padding-left: 0;
