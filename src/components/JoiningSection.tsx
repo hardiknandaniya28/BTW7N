@@ -11,29 +11,44 @@ type PillHoverPhase = 'idle' | 'pair' | 'talk';
 export function JoiningCta({ isInteractive, onOpenForm }: JoiningCtaProps) {
   const [phase, setPhase] = useState<PillHoverPhase>('idle');
   const [isPressed, setIsPressed] = useState(false);
-  const timerRef = useRef<number | null>(null);
 
-  const clearPhaseTimer = () => {
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
+  const timersRef = useRef<number[]>([]);
+  const touchRunningRef = useRef(false);
+  const lastTouchTimeRef = useRef(0);
+  const lastPointerTypeRef = useRef<'mouse' | 'touch' | 'pen'>('mouse');
+
+  const clearAllTimers = () => {
+    for (const id of timersRef.current) {
+      window.clearTimeout(id);
     }
+    timersRef.current = [];
   };
 
-  useEffect(() => clearPhaseTimer, []);
+  const schedule = (fn: () => void, ms: number) => {
+    const id = window.setTimeout(() => {
+      timersRef.current = timersRef.current.filter((item) => item !== id);
+      fn();
+    }, ms);
+    timersRef.current.push(id);
+  };
+
+  useEffect(() => clearAllTimers, []);
 
   // Ensure button resets cleanly when scrolled out of interactive Belief zone
   useEffect(() => {
     if (!isInteractive) {
-      clearPhaseTimer();
+      clearAllTimers();
+      touchRunningRef.current = false;
       setPhase('idle');
       setIsPressed(false);
     }
   }, [isInteractive]);
 
-  const enterPillSequence = () => {
-    if (!isInteractive) return;
-    clearPhaseTimer();
+  const isRecentlyTouch = () => performance.now() - lastTouchTimeRef.current < 1100;
+
+  const enterDesktopHover = () => {
+    if (!isInteractive || touchRunningRef.current || isRecentlyTouch()) return;
+    clearAllTimers();
 
     const prefersReduced =
       typeof window !== 'undefined' &&
@@ -45,16 +60,52 @@ export function JoiningCta({ isInteractive, onOpenForm }: JoiningCtaProps) {
     }
 
     setPhase('pair');
-    timerRef.current = window.setTimeout(() => {
+    schedule(() => {
       setPhase('talk');
-      timerRef.current = null;
     }, 250);
   };
 
-  const leavePillSequence = () => {
-    clearPhaseTimer();
+  const leaveDesktopHover = () => {
+    if (touchRunningRef.current || isRecentlyTouch()) return;
+    clearAllTimers();
     setPhase('idle');
     setIsPressed(false);
+  };
+
+  const runMobileTapSequence = () => {
+    if (!isInteractive || touchRunningRef.current) return;
+    touchRunningRef.current = true;
+    clearAllTimers();
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced) {
+      setPhase('talk');
+      schedule(() => {
+        onOpenForm();
+        schedule(() => {
+          setPhase('idle');
+          touchRunningRef.current = false;
+        }, 200);
+      }, 140);
+      return;
+    }
+
+    // Play full two-stage pill animation before opening the Join Us form
+    setPhase('pair');
+    schedule(() => {
+      setPhase('talk');
+      schedule(() => {
+        onOpenForm();
+        // Reset cleanly behind the modal overlay once it opens
+        schedule(() => {
+          setPhase('idle');
+          touchRunningRef.current = false;
+        }, 320);
+      }, 620);
+    }, 320);
   };
 
   return (
@@ -70,21 +121,60 @@ export function JoiningCta({ isInteractive, onOpenForm }: JoiningCtaProps) {
         className={`join-cta join-cta--${phase} ${isPressed ? 'join-cta--pressed' : ''}`}
         tabIndex={isInteractive ? 0 : -1}
         aria-label="BE PART OF IT"
-        onMouseEnter={enterPillSequence}
-        onMouseLeave={leavePillSequence}
-        onFocus={enterPillSequence}
-        onBlur={leavePillSequence}
+        onPointerEnter={(e) => {
+          lastPointerTypeRef.current =
+            e.pointerType === 'touch' || e.pointerType === 'pen' ? e.pointerType : 'mouse';
+          if (e.pointerType === 'mouse') {
+            enterDesktopHover();
+          }
+        }}
+        onPointerLeave={(e) => {
+          if (e.pointerType === 'mouse') {
+            leaveDesktopHover();
+          }
+        }}
+        onFocus={() => {
+          if (!touchRunningRef.current && !isRecentlyTouch()) {
+            enterDesktopHover();
+          }
+        }}
+        onBlur={() => {
+          if (!touchRunningRef.current && !isRecentlyTouch()) {
+            leaveDesktopHover();
+          }
+        }}
+        onTouchStart={() => {
+          lastTouchTimeRef.current = performance.now();
+          lastPointerTypeRef.current = 'touch';
+        }}
         onPointerDown={(e) => {
           setIsPressed(true);
-          if (e.pointerType === 'touch') {
-            setPhase('pair');
+          if (e.pointerType !== 'mouse') {
+            lastTouchTimeRef.current = performance.now();
+            lastPointerTypeRef.current = e.pointerType === 'pen' ? 'pen' : 'touch';
+          } else {
+            lastPointerTypeRef.current = 'mouse';
           }
         }}
         onPointerUp={() => setIsPressed(false)}
         onPointerCancel={() => setIsPressed(false)}
         onClick={() => {
-          clearPhaseTimer();
+          if (!isInteractive) return;
           setIsPressed(false);
+
+          const hasFineHover =
+            typeof window !== 'undefined' &&
+            window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+          const isTouchInteraction =
+            lastPointerTypeRef.current !== 'mouse' || isRecentlyTouch() || !hasFineHover;
+
+          if (isTouchInteraction) {
+            runMobileTapSequence();
+            return;
+          }
+
+          clearAllTimers();
+          setPhase('idle');
           onOpenForm();
         }}
       >
