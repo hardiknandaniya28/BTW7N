@@ -67,10 +67,12 @@ async function createPersonRecord(config, payload, existingRecords) {
     Email: payload.email,
     "Primary Discipline": primaryDiscipline,
     Skills: payload.practice,
-    "Personal Introduction": payload.introduction,
     "Submission Date": payload.submissionDate,
     "Relationship Status": "New Submission"
   };
+  if (payload.introduction) {
+    fields["Personal Introduction"] = payload.introduction;
+  }
   if (existingMatchCount > 0) {
     fields["Internal Notes"] = `[System] Potential duplicate email detected (${existingMatchCount} earlier profile${existingMatchCount > 1 ? "s" : ""} matched ${payload.email} on ${payload.submissionDate}). Created as a separate record so existing notes remain untouched.`;
   }
@@ -281,13 +283,6 @@ async function handleJoinRequest(req, res, deps = {}) {
     sendJson(res, 400, {
       ok: false,
       error: "share briefly what you do, know, make, or study."
-    });
-    return;
-  }
-  if (!introduction) {
-    sendJson(res, 400, {
-      ok: false,
-      error: "tell us what you want to explore or why you want to connect."
     });
     return;
   }

@@ -63,7 +63,6 @@ test('Test 1: Valid submission creates PEOPLE and ACTIVITIES records and returns
     name: 'Ada Lovelace',
     email: 'Ada@Example.com',
     practice: 'creative technology & systems',
-    explore: 'cross-disciplinary human tools',
     consent: true,
     company: '',
   });

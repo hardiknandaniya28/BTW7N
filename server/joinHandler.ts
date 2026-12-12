@@ -235,13 +235,6 @@ export async function handleJoinRequest(
     });
     return;
   }
-  if (!introduction) {
-    sendJson(res, 400, {
-      ok: false,
-      error: 'tell us what you want to explore or why you want to connect.',
-    });
-    return;
-  }
   if (!consent) {
     sendJson(res, 400, {
       ok: false,

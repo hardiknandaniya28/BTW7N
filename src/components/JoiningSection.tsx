@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { CONTACT_EMAIL, FORM_ENDPOINT } from '../config/contact';
 
 interface JoiningCtaProps {
@@ -6,7 +6,57 @@ interface JoiningCtaProps {
   onOpenForm: () => void;
 }
 
+type PillHoverPhase = 'idle' | 'pair' | 'talk';
+
 export function JoiningCta({ isInteractive, onOpenForm }: JoiningCtaProps) {
+  const [phase, setPhase] = useState<PillHoverPhase>('idle');
+  const [isPressed, setIsPressed] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  const clearPhaseTimer = () => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  };
+
+  useEffect(() => clearPhaseTimer, []);
+
+  // Ensure button resets cleanly when scrolled out of interactive Belief zone
+  useEffect(() => {
+    if (!isInteractive) {
+      clearPhaseTimer();
+      setPhase('idle');
+      setIsPressed(false);
+    }
+  }, [isInteractive]);
+
+  const enterPillSequence = () => {
+    if (!isInteractive) return;
+    clearPhaseTimer();
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced) {
+      setPhase('talk');
+      return;
+    }
+
+    setPhase('pair');
+    timerRef.current = window.setTimeout(() => {
+      setPhase('talk');
+      timerRef.current = null;
+    }, 250);
+  };
+
+  const leavePillSequence = () => {
+    clearPhaseTimer();
+    setPhase('idle');
+    setIsPressed(false);
+  };
+
   return (
     <div
       className="belief-cta-wrap"
@@ -17,13 +67,51 @@ export function JoiningCta({ isInteractive, onOpenForm }: JoiningCtaProps) {
     >
       <button
         type="button"
-        className="join-cta"
+        className={`join-cta join-cta--${phase} ${isPressed ? 'join-cta--pressed' : ''}`}
         tabIndex={isInteractive ? 0 : -1}
-        onClick={onOpenForm}
+        aria-label="BE PART OF IT"
+        onMouseEnter={enterPillSequence}
+        onMouseLeave={leavePillSequence}
+        onFocus={enterPillSequence}
+        onBlur={leavePillSequence}
+        onPointerDown={(e) => {
+          setIsPressed(true);
+          if (e.pointerType === 'touch') {
+            setPhase('pair');
+          }
+        }}
+        onPointerUp={() => setIsPressed(false)}
+        onPointerCancel={() => setIsPressed(false)}
+        onClick={() => {
+          clearPhaseTimer();
+          setIsPressed(false);
+          onOpenForm();
+        }}
       >
-        <span className="join-cta__label">Be part of it.</span>
-        <span className="join-cta__arrow" aria-hidden="true">
-          ↗
+        {/* Default centered CTA text */}
+        <span className="join-cta__default" aria-hidden="true">
+          BE PART OF IT
+        </span>
+
+        {/* Monochrome circular BTW7N emblem avatar */}
+        <span className="join-cta__avatar" aria-hidden="true">
+          <span className="join-cta__avatar-ring" />
+          <span className="join-cta__avatar-mark">BTW7N</span>
+        </span>
+
+        {/* Brief pairing symbol between avatar and YOU */}
+        <span className="join-cta__plus" aria-hidden="true">
+          +
+        </span>
+
+        {/* White circular YOU badge */}
+        <span className="join-cta__you" aria-hidden="true">
+          YOU
+        </span>
+
+        {/* Final settled hover label */}
+        <span className="join-cta__talk" aria-hidden="true">
+          Let&apos;s talk!
         </span>
       </button>
     </div>
@@ -44,7 +132,6 @@ export function JoiningSection({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [practice, setPractice] = useState('');
-  const [explore, setExplore] = useState('');
   const [honeypot, setHoneypot] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -69,7 +156,6 @@ export function JoiningSection({
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
     const trimmedPractice = practice.trim();
-    const trimmedExplore = explore.trim();
 
     if (!trimmedName) {
       setError('please share your name.');
@@ -83,10 +169,6 @@ export function JoiningSection({
       setError('share briefly what you do, know, make, or study.');
       return;
     }
-    if (!trimmedExplore) {
-      setError('tell us what you want to explore or why you want to connect.');
-      return;
-    }
 
     setSubmitting(true);
     try {
@@ -97,7 +179,6 @@ export function JoiningSection({
           name: trimmedName,
           email: trimmedEmail,
           practice: trimmedPractice,
-          explore: trimmedExplore,
           consent: true,
           company: honeypot,
         }),
@@ -133,7 +214,6 @@ export function JoiningSection({
       setName('');
       setEmail('');
       setPractice('');
-      setExplore('');
       setSubmitted(false);
     }
     setError(null);
@@ -217,20 +297,6 @@ export function JoiningSection({
                 placeholder="your language, craft, or curiosity"
                 value={practice}
                 onChange={(e) => setPractice(e.target.value)}
-              />
-            </div>
-
-            <div className="form-field">
-              <label className="form-label" htmlFor="join-explore">
-                why connect / what would you like to explore?
-              </label>
-              <textarea
-                id="join-explore"
-                className="form-textarea"
-                rows={2}
-                placeholder="a thought, a question, or an unfinished idea"
-                value={explore}
-                onChange={(e) => setExplore(e.target.value)}
               />
             </div>
 

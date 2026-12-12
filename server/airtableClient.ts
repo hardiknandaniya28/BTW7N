@@ -10,7 +10,7 @@ export interface PersonSubmissionPayload {
   fullName: string;
   email: string;
   practice: string;
-  introduction: string;
+  introduction?: string;
   submissionDate: string;
 }
 
@@ -117,10 +117,13 @@ export async function createPersonRecord(
     Email: payload.email,
     'Primary Discipline': primaryDiscipline,
     Skills: payload.practice,
-    'Personal Introduction': payload.introduction,
     'Submission Date': payload.submissionDate,
     'Relationship Status': 'New Submission',
   };
+
+  if (payload.introduction) {
+    fields['Personal Introduction'] = payload.introduction;
+  }
 
   if (existingMatchCount > 0) {
     fields['Internal Notes'] =
